@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="راديو السيارة" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>راديو ومشغل السيارة | الإذاعة المصرية وملفاتك الصوتية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: '#0b1220',
+            card: '#131d31',
+            accent: '#10b981',
+            gold: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #0b1220;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Animated Equalizer */
+    .eq-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: linear-gradient(to top, #10b981, #34d399);
+      height: 6px;
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eq 0.9s infinite ease-in-out 0.0s; }
+    .playing .eq-bar:nth-child(2) { animation: eq 0.7s infinite ease-in-out 0.2s; }
+    .playing .eq-bar:nth-child(3) { animation: eq 1.1s infinite ease-in-out 0.1s; }
+    .playing .eq-bar:nth-child(4) { animation: eq 0.8s infinite ease-in-out 0.3s; }
+    .playing .eq-bar:nth-child(5) { animation: eq 1.0s infinite ease-in-out 0.15s; }
+    @keyframes eq {
+      0%, 100% { height: 6px; }
+      50% { height: 26px; }
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #10b981;
+      margin-top: -6px;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 18px;
+      width: 18px;
+      border: none;
+      border-radius: 9999px;
+      background: #10b981;
+    }
+
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Spinning vinyl subtle effect */
+    .spin-slow {
+      animation: spinSlow 14s linear infinite;
+    }
+    .spin-paused {
+      animation-play-state: paused;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b1220] text-slate-100 selection:bg-emerald-500/30">
+
+  <!-- Hidden Audio Element -->
+  <audio id="audioEl" preload="none" playsinline></audio>
+
+  <!-- Hidden File Input -->
+  <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus" multiple class="hidden" />
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#0b1220]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-900/40">
+          <i data-lucide="radio" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">راديو ومشغل السيارة</h1>
+          <p class="text-[11px] text-slate-400 truncate">الإذاعة المصرية • ملفاتك الصوتية • بلوتوث السيارة</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="installAppBtn" type="button" title="تثبيت التطبيق على الجوال"
+          class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shadow-lg transition active:scale-95">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">تثبيت</span>
+        </button>
+
+        <button id="sleepTimerBtn" type="button" title="مؤقت النوم"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95">
+          <i data-lucide="moon" class="w-4 h-4 text-amber-400"></i>
+          <span id="sleepTimerLabel" class="hidden sm:inline">مؤقت</span>
+        </button>
+
+        <button id="addStreamBtn" type="button" title="إضافة محطة أو رابط صوتي"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+          <span class="hidden sm:inline">إضافة رابط</span>
+        </button>
+
+        <button id="carModeToggleBtn" type="button" title="وضع السيارة"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-900/30 transition active:scale-95">
+          <i data-lucide="car" class="w-4 h-4"></i>
+          <span>وضع السيارة</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-36 sm:pb-40">
+
+    <!-- Quick Presets Bar (Like Car Radio Buttons 1-5) -->
+    <section class="mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+          أزرار سريعة (المفضلة)
+        </span>
+        <span id="networkStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">جاهز</span>
+      </div>
+      <div id="quickPresetsRow" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Main Player Hero Card -->
+    <section class="mb-5 rounded-3xl bg-gradient-to-br from-[#162238] via-[#131d31] to-[#0f172a] border border-slate-700/60 p-4 sm:p-6 shadow-2xl">
+      <div class="flex flex-col sm:flex-row items-center gap-5">
+        <!-- Artwork / Disc -->
+        <div class="relative shrink-0">
+          <div id="discArt" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-emerald-600/30 via-teal-700/30 to-slate-900 border border-emerald-500/30 flex items-center justify-center shadow-inner overflow-hidden">
+            <i id="discIcon" data-lucide="radio" class="w-11 h-11 text-emerald-400"></i>
+          </div>
+          <span id="liveBadge" class="hidden absolute -bottom-2 right-1/2 translate-x-1/2 px-2.5 py-0.5 rounded-full bg-rose-600 text-[10px] font-extrabold text-white shadow flex items-center gap-1 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            بث مباشر
+          </span>
+        </div>
+
+        <!-- Track Info & Controls -->
+        <div class="flex-1 w-full min-w-0 text-center sm:text-right">
+          <div class="flex items-center justify-center sm:justify-between gap-2 mb-1">
+            <div class="min-w-0">
+              <p id="nowCategory" class="text-[11px] font-bold text-emerald-400 mb-0.5 truncate">اختر إذاعة أو ملفاً صوتياً</p>
+              <h2 id="nowTitle" class="text-lg sm:text-xl font-extrabold text-white truncate">لا يوجد مقطع يعمل حالياً</h2>
+              <p id="nowSubtitle" class="text-xs text-slate-400 truncate mt-0.5">اضغط على أي إذاعة مصرية بالأسفل أو أضف ملفات MP3 من جوالك</p>
+            </div>
+            <div id="eqContainer" class="hidden sm:flex items-end gap-1 h-7 shrink-0 px-1">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+
+          <!-- Progress Bar (for local files / seekable audio) -->
+          <div id="progressSection" class="mt-3">
+            <div class="flex items-center gap-2">
+              <span id="currentTimeLabel" class="text-[11px] text-slate-400 w-10 text-left tabular-nums">0:00</span>
+              <input id="seekBar" type="range" min="0" max="100" value="0" class="flex-1" aria-label="تقديم أو تأخير المقطع" />
+              <span id="durationLabel" class="text-[11px] text-slate-400 w-10 text-right tabular-nums">0:00</span>
+            </div>
+          </div>
+
+          <!-- Error / Status Inline Message -->
+          <p id="playerMessage" class="hidden mt-2 text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5"></p>
+
+          <!-- Primary Controls Row -->
+          <div class="mt-4 flex flex-wrap items-center justify-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <button id="prevBtn" type="button" title="السابق"
+                class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 flex items-center justify-center transition active:scale-95">
+                <i data-lucide="skip-forward" class="w-5 h-5"></i>
+              </button>
+
+              <button id="rewind15Btn" type="button" title="رجوع 15 ثانية"
+                class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] font-bold transition active:scale-95">
+                -15
+              </button>
+
+              <button id="playPauseBtn" type="button" title="تشغيل / إيقاف مؤقت"
+                class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-900/50 transition active:scale-95">
+                <i id="playPauseIcon" data-lucide="play" class="w-7 h-7 fill-current"></i>
+              </button>
+
+              <button id="forward15Btn" type="button" title="تقديم 15 ثانية"
+                class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] font-bold transition active:scale-95">
+                +15
+              </button>
+
+              <button id="nextBtn" type="button" title="التالي"
+                class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-100 flex items-center justify-center transition active:scale-95">
+                <i data-lucide="skip-back" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <!-- Secondary Controls (Favorite, Speed, Volume) -->
+            <div class="flex items-center gap-2">
+              <button id="favCurrentBtn" type="button" title="إضافة للمفضلة"
+                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition active:scale-95">
+                <i id="favCurrentIcon" data-lucide="heart" class="w-4 h-4"></i>
+              </button>
+
+              <button id="speedBtn" type="button" title="سرعة التشغيل"
+                class="h-10 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 tabular-nums transition active:scale-95">
+                1x
+              </button>
+
+              <button id="muteBtn" type="button" title="كتم الصوت"
+                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition active:scale-95">
+                <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+
+              <input id="volumeBar" type="range" min="0" max="1" step="0.05" value="1" class="w-20 hidden md:block" aria-label="مستوى الصوت" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-1.5 p-1.5 rounded-2xl bg-[#131d31] border border-slate-800 mb-4 overflow-x-auto no-scrollbar">
+      <button type="button" data-tab="radio" class="tab-btn flex-1 min-w-[96px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="radio" class="w-4 h-4"></i>
+        <span>إذاعات مصر</span>
+      </button>
+      <button type="button" data-tab="quran" class="tab-btn flex-1 min-w-[96px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>القرآن الكريم</span>
+      </button>
+      <button type="button" data-tab="local" class="tab-btn flex-1 min-w-[104px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+        <span>ملفات الجوال</span>
+        <span id="localCountBadge" class="text-[10px] px-1.5 py-0.2 bg-slate-700 rounded-full">0</span>
+      </button>
+      <button type="button" data-tab="favorites" class="tab-btn flex-1 min-w-[88px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="heart" class="w-4 h-4"></i>
+        <span>المفضلة</span>
+      </button>
+    </nav>
+
+    <!-- Search & Action Bar -->
+    <section id="searchSection" class="mb-4 flex flex-col sm:flex-row gap-2">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="searchInput" type="search" placeholder="ابحث عن إذاعة (مثال: القرآن، الشرق الأوسط، نجوم، البرنامج العام)..."
+          class="w-full h-11 pr-10 pl-4 rounded-2xl bg-[#131d31] border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition" />
+      </div>
+      <div class="flex gap-2">
+        <button id="refreshEgyptBtn" type="button"
+          class="h-11 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 flex items-center gap-1.5 whitespace-nowrap transition active:scale-95">
+          <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400"></i>
+          <span>تحديث محطات مصر</span>
+        </button>
+        <button id="searchOnlineBtn" type="button"
+          class="h-11 px-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-1.5 whitespace-nowrap transition active:scale-95">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          <span>بحث مباشر</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Local Files Upload Banner -->
+    <section id="localPanelHeader" class="hidden mb-4">
+      <div class="rounded-2xl bg-[#131d31] border border-dashed border-emerald-500/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-right">
+          <h3 class="text-sm font-extrabold text-white">تشغيل ملفاتك الصوتية من الجوال (بدون إنترنت)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">اختر ملفات MP3 أو M4A أو WAV أو تسجيلاتك الصوتية لتشغيلها كقائمة متتالية في السيارة</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="pickFilesBtn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg transition active:scale-95">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>اختيار ملفات صوتية</span>
+          </button>
+          <button id="shuffleLocalBtn" type="button" title="ترتيب عشوائي"
+            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1 transition active:scale-95">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+          </button>
+          <button id="repeatModeBtn" type="button" title="تكرار"
+            class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1 transition active:scale-95">
+            <i id="repeatIcon" data-lucide="repeat" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Status Hint -->
+    <div id="apiHintBar" class="hidden mb-3 text-xs text-slate-300 bg-slate-800/70 border border-slate-700/60 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+      <span id="apiHintText"></span>
+      <button id="dismissHintBtn" type="button" class="text-slate-400 hover:text-white text-xs font-bold">إغلاق</button>
+    </div>
+
+    <!-- Items Grid / List -->
+    <section id="itemsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-12 px-4 rounded-3xl bg-[#131d31]/60 border border-slate-800">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400">
+        <i data-lucide="music" class="w-7 h-7"></i>
+      </div>
+      <h3 id="emptyTitle" class="text-sm font-bold text-slate-200">لا توجد عناصر هنا</h3>
+      <p id="emptyDesc" class="text-xs text-slate-400 mt-1">جرّب البحث بكلمة أخرى أو أضف ملفات صوتية من جهازك</p>
+    </div>
+
+    <!-- Helpful Tip Card -->
+    <section class="mt-6 rounded-2xl bg-slate-900/70 border border-slate-800/90 p-4 text-xs text-slate-400 leading-relaxed">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+        <div>
+          <p class="font-bold text-slate-200 mb-1">نصيحة للاستخدام في السيارة:</p>
+          <p>اربط الجوال بالسيارة عبر البلوتوث، ثم فعّل <strong class="text-emerald-400">وضع السيارة</strong> لتكبير الأزرار. يدعم المشغل أزرار التحكم على شاشة القفل وعجلة القيادة (التالي/السابق/إيقاف)، كما يمكنك استخدام خيار <strong class="text-slate-200">الإضافة إلى الشاشة الرئيسية</strong> من متصفح الجوال ليفتح كتطبيق مستقل.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Mini Player (Mobile convenience when scrolled) -->
+  <div id="miniPlayer" class="fixed bottom-0 inset-x-0 z-20 bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-800 px-4 py-2.5 sm:py-3">
+    <div class="max-w-4xl mx-auto flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+        <i id="miniIcon" data-lucide="radio" class="w-5 h-5 text-emerald-400"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p id="miniTitle" class="text-xs sm:text-sm font-bold text-white truncate">اختر إذاعة أو ملفاً للبدء</p>
+        <p id="miniSubtitle" class="text-[11px] text-slate-400 truncate">متوقف</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="miniPrevBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center active:scale-95" title="السابق">
+          <i data-lucide="skip-forward" class="w-4 h-4"></i>
+        </button>
+        <button id="miniPlayBtn" type="button" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center active:scale-95" title="تشغيل/إيقاف">
+          <i id="miniPlayIcon" data-lucide="play" class="w-5 h-5 fill-current"></i>
+        </button>
+        <button id="miniNextBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center active:scale-95" title="التالي">
+          <i data-lucide="skip-back" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen CAR MODE Overlay -->
+  <div id="carModeOverlay" class="hidden fixed inset-0 z-50 bg-[#050a14] flex flex-col p-4 sm:p-6">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="car" class="w-6 h-6 text-emerald-400"></i>
+        <span class="text-base sm:text-lg font-extrabold">وضع السيارة</span>
+      </div>
+      <button id="exitCarModeBtn" type="button"
+        class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white flex items-center gap-1.5 active:scale-95">
+        <i data-lucide="x" class="w-5 h-5"></i>
+        <span>خروج</span>
+      </button>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center justify-center text-center max-w-2xl mx-auto w-full">
+      <p id="carCategory" class="text-sm sm:text-base font-bold text-emerald-400 mb-2">جاهز للتشغيل</p>
+      <h2 id="carTitle" class="text-2xl sm:text-4xl font-extrabold text-white leading-snug mb-2 line-clamp-2">لا يوجد صوت يعمل</h2>
+      <p id="carSubtitle" class="text-sm sm:text-base text-slate-400 mb-6">اضغط تشغيل أو اختر إحدى المحطات السريعة بالأسفل</p>
+
+      <!-- Giant Touch Controls -->
+      <div class="flex items-center justify-center gap-4 sm:gap-7 w-full mb-8">
+        <button id="carPrevBtn" type="button"
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center shadow-xl active:scale-95 transition">
+          <i data-lucide="skip-forward" class="w-9 h-9 sm:w-11 sm:h-11"></i>
+        </button>
+
+        <button id="carPlayPauseBtn" type="button"
+          class="w-28 h-28 sm:w-36 sm:h-36 rounded-[2rem] bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white flex items-center justify-center shadow-2xl shadow-emerald-900/60 active:scale-95 transition">
+          <i id="carPlayPauseIcon" data-lucide="play" class="w-14 h-14 sm:w-16 sm:h-16 fill-current"></i>
+        </button>
+
+        <button id="carNextBtn" type="button"
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center shadow-xl active:scale-95 transition">
+          <i data-lucide="skip-back" class="w-9 h-9 sm:w-11 sm:h-11"></i>
+        </button>
+      </div>
+
+      <!-- Car Seek Quick Buttons -->
+      <div id="carSeekButtons" class="flex items-center gap-3 mb-6">
+        <button id="carRew15Btn" type="button" class="px-5 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-sm font-bold text-slate-200 active:scale-95">
+          -15 ثانية
+        </button>
+        <button id="carFwd15Btn" type="button" class="px-5 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-sm font-bold text-slate-200 active:scale-95">
+          +15 ثانية
+        </button>
+      </div>
+    </div>
+
+    <!-- Car Presets Grid -->
+    <div id="carPresetsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-3xl mx-auto w-full">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Add Custom Stream Modal -->
+  <div id="addStreamModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#131d31] border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-white">إضافة محطة أو رابط صوتي مباشر</h3>
+        <button id="closeAddStreamModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addStreamForm" class="space-y-3">
+        <div>
+          <label for="customNameInput" class="block text-xs font-bold text-slate-300 mb-1">اسم الإذاعة أو المقطع</label>
+          <input id="customNameInput" type="text" required placeholder="مثال: إذاعة الشرق الأوسط"
+            class="w-full h-11 px-3.5 rounded-xl bg-[#0b1220] border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="customUrlInput" class="block text-xs font-bold text-slate-300 mb-1">رابط البث المباشر (HTTPS)</label>
+          <input id="customUrlInput" type="url" required dir="ltr" placeholder="https://stream.example.com/radio.mp3"
+            class="w-full h-11 px-3.5 rounded-xl bg-[#0b1220] border border-slate-700 text-sm text-white text-left focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="customCategoryInput" class="block text-xs font-bold text-slate-300 mb-1">التصنيف</label>
+          <select id="customCategoryInput"
+            class="w-full h-11 px-3 rounded-xl bg-[#0b1220] border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="radio">إذاعات مصر وعربية</option>
+            <option value="quran">القرآن الكريم</option>
+          </select>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="submit" class="flex-1 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white transition active:scale-95">
+            حفظ وتشغيل
+          </button>
+          <button id="cancelAddStreamBtn" type="button" class="px-4 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-slate-300">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sleep Timer Modal -->
+  <div id="sleepModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#131d31] border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="moon" class="w-5 h-5 text-amber-400"></i>
+          مؤقت النوم التلقائي
+        </h3>
+        <button id="closeSleepModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">يتوقف الصوت تلقائياً بعد المدة المختارة:</p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-sleep="5" class="sleep-opt py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white transition">5 دقائق</button>
+        <button type="button" data-sleep="15" class="sleep-opt py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white transition">15 دقيقة</button>
+        <button type="button" data-sleep="30" class="sleep-opt py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white transition">30 دقيقة</button>
+        <button type="button" data-sleep="45" class="sleep-opt py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white transition">45 دقيقة</button>
+        <button type="button" data-sleep="60" class="sleep-opt py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white transition">ساعة</button>
+        <button type="button" data-sleep="0" class="sleep-opt py-3 rounded-xl bg-rose-950/80 hover:bg-rose-800 border border-rose-500/30 text-xs font-bold text-rose-200 transition">إلغاء المؤقت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe Storage Helpers ----------
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // ignore storage quota / sandbox errors
+        }
+      }
+
+      // ---------- Verified Built-in HTTPS Stations ----------
+      const BUILTIN_STATIONS = [
+        {
+          id: 'quran-cairo',
+          name: 'إذاعة القرآن الكريم - القاهرة',
+          subtitle: 'بث مباشر 24 ساعة • 98.2 FM',
+          category: 'quran',
+          url: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+          isLive: true,
+          tag: 'مصر'
+        },
+        {
+          id: 'quran-banna',
+          name: 'الشيخ محمود علي البنا (مجود)',
+          subtitle: 'إذاعة قرآنية متواصلة',
+          category: 'quran',
+          url: 'https://qurango.net/radio/mahmoud_ali__albanna_mojawwad',
+          isLive: true,
+          tag: 'قرآن'
+        },
+        {
+          id: 'quran-hussary',
+          name: 'الشيخ محمود خليل الحصري',
+          subtitle: 'رواية ورش • بث مستمر',
+          category: 'quran',
+          url: 'https://qurango.net/radio/mahmoud_khalil_alhussary_warsh',
+          isLive: true,
+          tag: 'قرآن'
+        },
+        {
+          id: 'quran-afasy',
+          name: 'الشيخ مشاري العفاسي',
+          subtitle: 'تلاوات مختارة على مدار الساعة',
+          category: 'quran',
+          url: 'https://qurango.net/radio/mishary_alafasi',
+          isLive: true,
+          tag: 'قرآن'
+        },
+        {
+          id: 'quran-tarabulsi',
+          name: 'الشيخ أحمد خضر الطرابلسي',
+          subtitle: 'بث قرآني مباشر',
+          category: 'quran',
+          url: 'https://backup.qurango.net/radio/ahmad_khader_altarabulsi',
+          isLive: true,
+          tag: 'قرآن'
+        }
+      ];
+
+      // ---------- App State ----------
+      const state = {
+        activeTab: 'radio',
+        searchQuery: '',
+        customStations: safeGet('car_audio_custom_stations', []),
+        fetchedStations: safeGet('car_audio_fetched_eg', []),
+        favorites: safeGet('car_audio_favorites', ['quran-cairo', 'quran-banna']),
+        localTracks: [], // { id, name, subtitle, url, isLive:false, category:'local', size }
+        currentItem: null,
+        currentQueue: [],
+        currentIndex: -1,
+        isPlaying: false,
+        isLoading: false,
+        playbackRate: 1,
+        repeatMode: 'all', // 'off' | 'all' | 'one'
+        sleepTimeoutId: null,
+        sleepIntervalId: null,
+        sleepEndAt: null,
+      };
+
+      const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+
+      // ---------- DOM References ----------
+      const audio = document.getElementById('audioEl');
+      const fileInput = document.getElementById('fileInput');
+      const toastEl = document.getElementById('toast');
+      const itemsList = document.getElementById('itemsList');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyTitle');
+      const emptyDesc = document.getElementById('emptyDesc');
+      const quickPresetsRow = document.getElementById('quickPresetsRow');
+      const carPresetsGrid = document.getElementById('carPresetsGrid');
+      const localCountBadge = document.getElementById('localCountBadge');
+      const searchSection = document.getElementById('searchSection');
+      const searchInput = document.getElementById('searchInput');
+      const localPanelHeader = document.getElementById('localPanelHeader');
+      const networkStatusBadge = document.getElementById('networkStatusBadge');
+      const apiHintBar = document.getElementById('apiHintBar');
+      const apiHintText = document.getElementById('apiHintText');
+
+      // Player DOM
+      const nowCategory = document.getElementById('nowCategory');
+      const nowTitle = document.getElementById('nowTitle');
+      const nowSubtitle = document.getElementById('nowSubtitle');
+      const discArt = document.getElementById('discArt');
+      const discIcon = document.getElementById('discIcon');
+      const liveBadge = document.getElementById('liveBadge');
+      const eqContainer = document.getElementById('eqContainer');
+      const progressSection = document.getElementById('progressSection');
+      const seekBar = document.getElementById('seekBar');
+      const currentTimeLabel = document.getElementById('currentTimeLabel');
+      const durationLabel = document.getElementById('durationLabel');
+      const playerMessage = document.getElementById('playerMessage');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const miniTitle = document.getElementById('miniTitle');
+      const miniSubtitle = document.getElementById('miniSubtitle');
+      const miniPlayIcon = document.getElementById('miniPlayIcon');
+      const miniIcon = document.getElementById('miniIcon');
+      const favCurrentIcon = document.getElementById('favCurrentIcon');
+      const speedBtn = document.getElementById('speedBtn');
+      const muteIcon = document.getElementById('muteIcon');
+      const volumeBar = document.getElementById('volumeBar');
+      const repeatIcon = document.getElementById('repeatIcon');
+
+      // Car Mode DOM
+      const carModeOverlay = document.getElementById('carModeOverlay');
+      const carCategory = document.getElementById('carCategory');
+      const carTitle = document.getElementById('carTitle');
+      const carSubtitle = document.getElementById('carSubtitle');
+      const carPlayPauseIcon = document.getElementById('carPlayPauseIcon');
+      const carSeekButtons = document.getElementById('carSeekButtons');
+
+      // Modals
+      const addStreamModal = document.getElementById('addStreamModal');
+      const sleepModal = document.getElementById('sleepModal');
+      const sleepTimerLabel = document.getElementById('sleepTimerLabel');
+
+      // ---------- Helpers ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+      }
+
+      function showApiHint(msg) {
+        apiHintText.textContent = msg;
+        apiHintBar.classList.remove('hidden');
+      }
+
+      function showPlayerMessage(msg) {
+        if (!msg) {
+          playerMessage.classList.add('hidden');
+          playerMessage.textContent = '';
+          return;
+        }
+        playerMessage.textContent = msg;
+        playerMessage.classList.remove('hidden');
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        const h = Math.floor(m / 60);
+        if (h > 0) {
+          return h + ':' + String(m % 60).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+        return m + ':' + String(s).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getAllStations() {
+        const map = new Map();
+        // Custom first so user additions show at top
+        state.customStations.forEach(s => map.set(s.id, s));
+        BUILTIN_STATIONS.forEach(s => { if (!map.has(s.id)) map.set(s.id, s); });
+        state.fetchedStations.forEach(s => { if (!map.has(s.id)) map.set(s.id, s); });
+        return Array.from(map.values());
+      }
+
+      function getAllItems() {
+        return [...getAllStations(), ...state.localTracks];
+      }
+
+      function findItemById(id) {
+        return getAllItems().find(i => i.id === id) || null;
+      }
+
+      function isFav(id) {
+        return state.favorites.includes(id);
+      }
+
+      function toggleFavorite(id) {
+        if (!id) return;
+        const idx = state.favorites.indexOf(id);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('تمت الإزالة من المفضلة');
+        } else {
+          state.favorites.unshift(id);
+          showToast('تمت الإضافة إلى المفضلة');
+        }
+        safeSet('car_audio_favorites', state.favorites);
+        updateFavIcon();
+        renderQuickPresets();
+        renderList();
+      }
+
+      function updateFavIcon() {
+        const active = state.currentItem && isFav(state.currentItem.id);
+        favCurrentIcon.setAttribute('data-lucide', 'heart');
+        favCurrentIcon.classList.toggle('text-rose-500', Boolean(active));
+        favCurrentIcon.classList.toggle('fill-rose-500', Boolean(active));
+        favCurrentIcon.classList.toggle('text-slate-300', !active);
+        lucide.createIcons();
+      }
+
+      function isEgyptianQuranName(name) {
+        const lower = (name || '').toLowerCase();
+        return /قرآن|قران|quran|قارئ|شيخ|سورة|تفسير|سنة|إسلام|اسلام/.test(lower);
+      }
+
+      // ---------- Radio Browser Live Fetch ----------
+      const RB_MIRRORS = [
+        'https://de1.api.radio-browser.info',
+        'https://nl1.api.radio-browser.info',
+        'https://at1.api.radio-browser.info'
+      ];
+
+      async function fetchRadioBrowser(path) {
+        let lastErr = null;
+        for (const base of RB_MIRRORS) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            const res = await fetch(base + path, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            return await res.json();
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('تعذر الاتصال بخادم الإذاعات');
+      }
+
+      function normalizeRadioBrowserStation(st) {
+        const rawUrl = (st.url_resolved || st.url || '').trim();
+        // Skip plain http:// streams inside secure web pages to prevent mixed-content blocking
+        if (!rawUrl || !rawUrl.startsWith('https://')) return null;
+        const name = (st.name || 'إذاعة غير مسماة').trim();
+        const isQuran = isEgyptianQuranName(name + ' ' + (st.tags || ''));
+        const bitrate = st.bitrate ? `${st.bitrate} kbps` : 'MP3';
+        return {
+          id: 'rb-' + st.stationuuid,
+          name: name,
+          subtitle: [st.country || 'مصر', st.codec || 'بث مباشر', bitrate].filter(Boolean).join(' • '),
+          category: isQuran ? 'quran' : 'radio',
+          url: rawUrl,
+          isLive: true,
+          tag: st.countrycode || 'EG'
+        };
+      }
+
+      async function loadEgyptStations(showFeedback) {
+        const refreshIcon = document.getElementById('refreshIcon');
+        refreshIcon.classList.add('animate-spin');
+        networkStatusBadge.textContent = 'جاري تحديث الإذاعات...';
+        try {
+          const data = await fetchRadioBrowser('/json/stations/bycountrycodeexact/EG?hidebroken=true&order=clickcount&reverse=true&limit=120');
+          const seenUrls = new Set(BUILTIN_STATIONS.map(s => s.url));
+          const list = [];
+          for (const raw of (Array.isArray(data) ? data : [])) {
+            const item = normalizeRadioBrowserStation(raw);
+            if (item && !seenUrls.has(item.url)) {
+              seenUrls.add(item.url);
+              list.push(item);
+            }
+          }
+          state.fetchedStations = list;
+          safeSet('car_audio_fetched_eg', list.slice(0, 60));
+          networkStatusBadge.textContent = `${list.length + BUILTIN_STATIONS.length} محطة متاحة`;
+          if (showFeedback) {
+            showToast(`تم تحميل ${list.length} إذاعة مصرية مباشرة`);
+          }
+          renderList();
+        } catch (err) {
+          networkStatusBadge.textContent = 'الوضع الأساسي';
+          if (showFeedback) {
+            showApiHint('تعذر جلب القائمة الحية حالياً، لكن المحطات الأساسية وملفاتك الصوتية وإضافة الروابط اليدوية تعمل بشكل طبيعي.');
+          }
+        } finally {
+          refreshIcon.classList.remove('animate-spin');
+        }
+      }
+
+      async function searchOnlineStations() {
+        const q = searchInput.value.trim();
+        if (!q) {
+          showToast('اكتب اسم الإذاعة أولاً للبحث المباشر');
+          return;
+        }
+        networkStatusBadge.textContent = 'جاري البحث...';
+        try {
+          const encoded = encodeURIComponent(q);
+          const data = await fetchRadioBrowser(`/json/stations/search?name=${encoded}&hidebroken=true&order=clickcount&reverse=true&limit=40`);
+          const existingIds = new Set(state.fetchedStations.map(s => s.id));
+          let added = 0;
+          for (const raw of (Array.isArray(data) ? data : [])) {
+            const item = normalizeRadioBrowserStation(raw);
+            if (item && !existingIds.has(item.id)) {
+              state.fetchedStations.unshift(item);
+              existingIds.add(item.id);
+              added++;
+            }
+          }
+          safeSet('car_audio_fetched_eg', state.fetchedStations.slice(0, 80));
+          networkStatusBadge.textContent = `${getAllStations().length} محطة`;
+          showToast(added > 0 ? `تم العثور على ${added} محطة جديدة` : 'تم عرض النتائج المتاحة محلياً');
+          renderList();
+        } catch (err) {
+          networkStatusBadge.textContent = 'تعذر البحث';
+          showApiHint('تعذر البحث في قاعدة الإذاعات الآن. يمكنك إضافة رابط أي إذاعة يدوياً من زر "إضافة رابط".');
+        }
+      }
+
+      // ---------- Audio Playback Engine ----------
+      function getCurrentFilteredList() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let items = [];
+        if (state.activeTab === 'radio') {
+          items = getAllStations().filter(s => s.category === 'radio' || s.id === 'quran-cairo');
+          // Put Egyptian major names like الشرق الأوسط، البرنامج العام، صوت العرب، الشباب والرياضة، نجوم، القرآن higher
+          items.sort((a, b) => {
+            const score = (x) => {
+              let sc = 0;
+              if (x.custom) sc += 100;
+              if (x.id === 'quran-cairo') sc += 90;
+              if (/الشرق الأوسط|الشرق الاوسط|middle east/i.test(x.name)) sc += 80;
+              if (/البرنامج العام|صوت العرب|الشباب|نجوم|9090|نغم|ميجا|شعبي/.test(x.name)) sc += 60;
+              if (isFav(x.id)) sc += 20;
+              return sc;
+            };
+            return score(b) - score(a);
+          });
+        } else if (state.activeTab === 'quran') {
+          items = getAllStations().filter(s => s.category === 'quran');
+        } else if (state.activeTab === 'local') {
+          items = state.localTracks;
+        } else if (state.activeTab === 'favorites') {
+          items = state.favorites.map(id => findItemById(id)).filter(Boolean);
+        }
+
+        if (q) {
+          items = items.filter(it =>
+            (it.name || '').toLowerCase().includes(q) ||
+            (it.subtitle || '').toLowerCase().includes(q) ||
+            (it.tag || '').toLowerCase().includes(q)
+          );
+        }
+        return items;
+      }
+
+      function playItem(item, queue) {
+        if (!item) return;
+        showPlayerMessage('');
+        state.currentItem = item;
+        if (Array.isArray(queue) && queue.length > 0) {
+          state.currentQueue = queue;
+          state.currentIndex = queue.findIndex(x => x.id === item.id);
+        } else if (state.currentQueue.length > 0) {
+          const idx = state.currentQueue.findIndex(x => x.id === item.id);
+          if (idx >= 0) state.currentIndex = idx;
+        } else {
+          state.currentQueue = [item];
+          state.currentIndex = 0;
+        }
+
+        try {
+          audio.pause();
+          audio.src = item.url;
+          audio.playbackRate = item.isLive ? 1 : state.playbackRate;
+          state.isLoading = true;
+          updatePlayerUI();
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              state.isPlaying = true;
+              state.isLoading = false;
+              updatePlayerUI();
+              updateMediaSession();
+            }).catch(() => {
+              state.isPlaying = false;
+              state.isLoading = false;
+              showPlayerMessage('تعذر تشغيل هذا البث مباشرة الآن. جرّب محطة أخرى أو أعد الضغط على زر التشغيل.');
+              updatePlayerUI();
+            });
+          }
+        } catch (err) {
+          state.isPlaying = false;
+          state.isLoading = false;
+          showPlayerMessage('حدث خطأ أثناء تشغيل الملف أو البث.');
+          updatePlayerUI();
+        }
+        renderList();
+        renderQuickPresets();
+      }
+
+      function togglePlayPause() {
+        if (!state.currentItem) {
+          const first = getCurrentFilteredList()[0] || BUILTIN_STATIONS[0];
+          if (first) playItem(first, getCurrentFilteredList());
+          return;
+        }
+        if (audio.paused) {
+          showPlayerMessage('');
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              showPlayerMessage('اضغط على المحطة لإعادة الاتصال بالبث.');
+            });
+          }
+        } else {
+          audio.pause();
+        }
+      }
+
+      function playRelative(step) {
+        const list = state.currentQueue.length > 0 ? state.currentQueue : getCurrentFilteredList();
+        if (!list.length) {
+          showToast('لا توجد عناصر أخرى للتبديل بينها');
+          return;
+        }
+        let idx = state.currentIndex;
+        if (idx < 0 && state.currentItem) {
+          idx = list.findIndex(x => x.id === state.currentItem.id);
+        }
+        const nextIdx = (idx + step + list.length) % list.length;
+        playItem(list[nextIdx], list);
+      }
+
+      function seekBy(seconds) {
+        if (!state.currentItem || state.currentItem.isLive) return;
+        if (isFinite(audio.duration)) {
+          audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
+        }
+      }
+
+      function updateMediaSession() {
+        if (!('mediaSession' in navigator) || !state.currentItem) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: state.currentItem.name,
+            artist: state.currentItem.isLive ? 'بث إذاعي مباشر' : 'ملف صوتي من جهازك',
+            album: 'راديو ومشغل السيارة'
+          });
+          navigator.mediaSession.setActionHandler('play', () => audio.play());
+          navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+          navigator.mediaSession.setActionHandler('previoustrack', () => playRelative(-1));
+          navigator.mediaSession.setActionHandler('nexttrack', () => playRelative(1));
+          if (!state.currentItem.isLive) {
+            navigator.mediaSession.setActionHandler('seekbackward', () => seekBy(-15));
+            navigator.mediaSession.setActionHandler('seekforward', () => seekBy(15));
+          }
+        } catch (e) {
+          // unsupported handler
+        }
+      }
+
+      // ---------- Audio Events ----------
+      audio.addEventListener('playing', () => {
+        state.isPlaying = true;
+        state.isLoading = false;
+        showPlayerMessage('');
+        updatePlayerUI();
+        updateMediaSession();
+      });
+
+      audio.addEventListener('pause', () => {
+        state.isPlaying = false;
+        updatePlayerUI();
+      });
+
+      audio.addEventListener('waiting', () => {
+        state.isLoading = true;
+        updatePlayerUI();
+      });
+
+      audio.addEventListener('ended', () => {
+        if (state.currentItem && !state.currentItem.isLive) {
+          if (state.repeatMode === 'one') {
+            audio.currentTime = 0;
+            audio.play();
+          } else if (state.repeatMode === 'all' || state.currentIndex < state.currentQueue.length - 1) {
+            playRelative(1);
+          } else {
+            state.isPlaying = false;
+            updatePlayerUI();
+          }
+        }
+      });
+
+      audio.addEventListener('error', () => {
+        state.isPlaying = false;
+        state.isLoading = false;
+        if (state.currentItem) {
+          showPlayerMessage('هذا الرابط غير متاح الآن أو قد لا يدعم التشغيل من المتصفح. جرّب إذاعة أخرى أو تحديث المحطات.');
+        }
+        updatePlayerUI();
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (!state.currentItem || state.currentItem.isLive) return;
+        const cur = audio.currentTime || 0;
+        const dur = audio.duration || 0;
+        currentTimeLabel.textContent = formatTime(cur);
+        durationLabel.textContent = formatTime(dur);
+        if (dur > 0) {
+          seekBar.value = Math.round((cur / dur) * 100);
+        }
+      });
+
+      // ---------- UI Rendering ----------
+      function updatePlayerUI() {
+        const item = state.currentItem;
+        const iconName = item ? (item.isLive ? 'radio' : 'music') : 'radio';
+        discIcon.setAttribute('data-lucide', iconName);
+        miniIcon.setAttribute('data-lucide', iconName);
+
+        if (!item) {
+          nowCategory.textContent = 'اختر إذاعة أو ملفاً صوتياً';
+          nowTitle.textContent = 'لا يوجد مقطع يعمل حالياً';
+          nowSubtitle.textContent = 'اضغط على أي إذاعة مصرية بالأسفل أو أضف ملفات MP3 من جوالك';
+          miniTitle.textContent = 'اختر إذاعة أو ملفاً للبدء';
+          miniSubtitle.textContent = 'متوقف';
+          carCategory.textContent = 'جاهز للتشغيل';
+          carTitle.textContent = 'لا يوجد صوت يعمل';
+          carSubtitle.textContent = 'اضغط تشغيل أو اختر إحدى المحطات السريعة بالأسفل';
+          liveBadge.classList.add('hidden');
+          progressSection.classList.remove('hidden');
+          seekBar.disabled = true;
+        } else {
+          const catLabel = item.isLive
+            ? (item.category === 'quran' ? 'إذاعة القرآن الكريم • مباشر' : 'إذاعة مباشرة')
+            : 'ملف صوتي من جهازك';
+          nowCategory.textContent = state.isLoading ? 'جاري الاتصال بالبث...' : catLabel;
+          nowTitle.textContent = item.name;
+          nowSubtitle.textContent = item.subtitle || '';
+          miniTitle.textContent = item.name;
+          miniSubtitle.textContent = state.isLoading ? 'جاري التحميل...' : (state.isPlaying ? 'يعمل الآن' : 'متوقف مؤقتاً');
+          carCategory.textContent = state.isLoading ? 'جاري الاتصال...' : catLabel;
+          carTitle.textContent = item.name;
+          carSubtitle.textContent = state.isPlaying ? 'يعمل الآن' : 'متوقف مؤقتاً';
+
+          liveBadge.classList.toggle('hidden', !item.isLive);
+          progressSection.classList.toggle('hidden', Boolean(item.isLive));
+          carSeekButtons.classList.toggle('hidden', Boolean(item.isLive));
+          seekBar.disabled = Boolean(item.isLive);
+        }
+
+        const playIcon = state.isPlaying ? 'pause' : 'play';
+        playPauseIcon.setAttribute('data-lucide', playIcon);
+        miniPlayIcon.setAttribute('data-lucide', playIcon);
+        carPlayPauseIcon.setAttribute('data-lucide', playIcon);
+
+        eqContainer.classList.toggle('playing', state.isPlaying);
+        updateFavIcon();
+        lucide.createIcons();
+      }
+
+      function renderQuickPresets() {
+        const favItems = state.favorites
+          .map(id => findItemById(id))
+          .filter(Boolean)
+          .slice(0, 6);
+
+        const presets = favItems.length > 0 ? favItems : BUILTIN_STATIONS.slice(0, 4);
+
+        quickPresetsRow.innerHTML = presets.map((item, idx) => {
+          const isCurrent = state.currentItem && state.currentItem.id === item.id;
+          return `
+            <button type="button" data-preset-id="${escapeHtml(item.id)}"
+              class="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl border text-xs font-bold transition active:scale-95 ${
+                isCurrent
+                  ? 'bg-emerald-600/25 border-emerald-400 text-emerald-200'
+                  : 'bg-[#131d31] border-slate-700/80 text-slate-200 hover:border-emerald-500/50'
+              }">
+              <span class="w-5 h-5 rounded-full bg-slate-800 text-[10px] font-extrabold text-amber-400 flex items-center justify-center">${idx + 1}</span>
+              <span class="max-w-[140px] truncate">${escapeHtml(item.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        carPresetsGrid.innerHTML = presets.slice(0, 4).map((item, idx) => {
+          const isCurrent = state.currentItem && state.currentItem.id === item.id;
+          return `
+            <button type="button" data-preset-id="${escapeHtml(item.id)}"
+              class="p-3.5 rounded-2xl border text-right font-bold transition active:scale-95 flex items-center gap-2.5 ${
+                isCurrent
+                  ? 'bg-emerald-600 border-emerald-400 text-white'
+                  : 'bg-slate-900 border-slate-700 text-slate-100 hover:bg-slate-800'
+              }">
+              <span class="w-7 h-7 rounded-xl bg-black/30 text-amber-300 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-xs sm:text-sm truncate">${escapeHtml(item.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-preset-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = findItemById(btn.getAttribute('data-preset-id'));
+            if (target) playItem(target, presets);
+          });
+        });
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === state.activeTab;
+          btn.className = 'tab-btn flex-1 min-w-[92px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ' + (
+            active
+              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/40'
+              : 'text-slate-300 hover:bg-slate-800/80'
+          );
+        });
+
+        const isLocal = state.activeTab === 'local';
+        localPanelHeader.classList.toggle('hidden', !isLocal);
+        searchSection.classList.toggle('hidden', isLocal && state.localTracks.length === 0);
+        localCountBadge.textContent = String(state.localTracks.length);
+      }
+
+      function renderList() {
+        const list = getCurrentFilteredList();
+
+        if (list.length === 0) {
+          itemsList.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          if (state.activeTab === 'local') {
+            emptyTitle.textContent = 'لم تُضف ملفات صوتية بعد';
+            emptyDesc.textContent = 'اضغط على "اختيار ملفات صوتية" بالأعلى لتشغيل ملفات MP3 أو M4A من جوالك';
+          } else if (state.activeTab === 'favorites') {
+            emptyTitle.textContent = 'قائمة المفضلة فارغة';
+            emptyDesc.textContent = 'اضغط على أيقونة القلب بجانب أي إذاعة أو ملف لإضافته هنا';
+          } else {
+            emptyTitle.textContent = 'لا توجد محطات مطابقة';
+            emptyDesc.textContent = 'اضغط "بحث مباشر" للبحث في قاعدة الإذاعات العالمية، أو أضف رابط الإذاعة يدوياً';
+          }
+          lucide.createIcons();
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        itemsList.innerHTML = list.map(item => {
+          const isCurrent = state.currentItem && state.currentItem.id === item.id;
+          const fav = isFav(item.id);
+          const canDelete = Boolean(item.custom) || item.category === 'local';
+          return `
+            <div data-card-id="${escapeHtml(item.id)}"
+              class="group rounded-2xl p-3.5 border transition cursor-pointer flex items-center gap-3 ${
+                isCurrent
+                  ? 'bg-emerald-950/50 border-emerald-500/70 shadow-lg shadow-emerald-950/40'
+                  : 'bg-[#131d31] border-slate-800 hover:border-slate-600'
+              }">
+              <button type="button" data-play-id="${escapeHtml(item.id)}" aria-label="تشغيل ${escapeHtml(item.name)}"
+                class="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center transition active:scale-95 ${
+                  isCurrent
+                    ? 'bg-emerald-500 text-white'
+                    : (item.category === 'quran' ? 'bg-teal-900/60 text-teal-300' : (item.category === 'local' ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800 text-emerald-400'))
+                }">
+                <i data-lucide="${isCurrent && state.isPlaying ? 'pause' : (item.isLive ? 'radio' : 'music')}" class="w-5 h-5"></i>
+              </button>
+
+              <div class="flex-1 min-w-0" data-play-id="${escapeHtml(item.id)}">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</h3>
+                  ${item.custom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold shrink-0">مضاف</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.subtitle)}</p>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-fav-id="${escapeHtml(item.id)}" title="مفضلة"
+                  class="w-9 h-9 rounded-xl hover:bg-slate-700/70 flex items-center justify-center transition active:scale-90">
+                  <i data-lucide="heart" class="w-4 h-4 ${fav ? 'text-rose-500 fill-rose-500' : 'text-slate-400'}"></i>
+                </button>
+                ${canDelete ? `
+                  <button type="button" data-del-id="${escapeHtml(item.id)}" title="حذف"
+                    class="w-9 h-9 rounded-xl hover:bg-rose-900/50 text-slate-400 hover:text-rose-300 flex items-center justify-center transition active:scale-90">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Wire card events
+        itemsList.querySelectorAll('[data-play-id]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute('data-play-id');
+            if (state.currentItem && state.currentItem.id === id) {
+              togglePlayPause();
+            } else {
+              const target = list.find(x => x.id === id);
+              if (target) playItem(target, list);
+            }
+          });
+        });
+
+        itemsList.querySelectorAll('[data-fav-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(btn.getAttribute('data-fav-id'));
+          });
+        });
+
+        itemsList.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteItem(btn.getAttribute('data-del-id'));
+          });
+        });
+
+        lucide.createIcons();
+      }
+
+      function deleteItem(id) {
+        const customIdx = state.customStations.findIndex(s => s.id === id);
+        if (customIdx >= 0) {
+          state.customStations.splice(customIdx, 1);
+          safeSet('car_audio_custom_stations', state.customStations);
+          showToast('تم حذف الرابط المضاف');
+        }
+        const localIdx = state.localTracks.findIndex(t => t.id === id);
+        if (localIdx >= 0) {
+          try { URL.revokeObjectURL(state.localTracks[localIdx].url); } catch (e) {}
+          state.localTracks.splice(localIdx, 1);
+          showToast('تم حذف الملف من القائمة');
+        }
+        state.favorites = state.favorites.filter(fid => fid !== id);
+        safeSet('car_audio_favorites', state.favorites);
+        renderTabs();
+        renderQuickPresets();
+        renderList();
+      }
+
+      // ---------- Sleep Timer ----------
+      function setSleepTimer(minutes) {
+        clearTimeout(state.sleepTimeoutId);
+        clearInterval(state.sleepIntervalId);
+        state.sleepEndAt = null;
+        if (!minutes || minutes <= 0) {
+          sleepTimerLabel.textContent = 'مؤقت';
+          showToast('تم إلغاء مؤقت النوم');
+          return;
+        }
+        state.sleepEndAt = Date.now() + minutes * 60 * 1000;
+        const updateLabel = () => {
+          const leftMs = Math.max(0, state.sleepEndAt - Date.now());
+          const leftMin = Math.ceil(leftMs / 60000);
+          sleepTimerLabel.textContent = `${leftMin} د`;
+        };
+        updateLabel();
+        state.sleepIntervalId = setInterval(updateLabel, 15000);
+        state.sleepTimeoutId = setTimeout(() => {
+          audio.pause();
+          clearInterval(state.sleepIntervalId);
+          sleepTimerLabel.textContent = 'مؤقت';
+          showToast('توقف الصوت تلقائياً بانتهاء مؤقت النوم');
+        }, minutes * 60 * 1000);
+        showToast(`سيتم إيقاف الصوت بعد ${minutes} دقيقة`);
+      }
+
+      // ---------- Event Listeners ----------
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-tab');
+          renderTabs();
+          renderList();
+        });
+      });
+
+      document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+      document.getElementById('miniPlayBtn').addEventListener('click', togglePlayPause);
+      document.getElementById('carPlayPauseBtn').addEventListener('click', togglePlayPause);
+
+      document.getElementById('prevBtn').addEventListener('click', () => playRelative(-1));
+      document.getElementById('nextBtn').addEventListener('click', () => playRelative(1));
+      document.getElementById('miniPrevBtn').addEventListener('click', () => playRelative(-1));
+      document.getElementById('miniNextBtn').addEventListener('click', () => playRelative(1));
+      document.getElementById('carPrevBtn').addEventListener('click', () => playRelative(-1));
+      document.getElementById('carNextBtn').addEventListener('click', () => playRelative(1));
+
+      document.getElementById('rewind15Btn').addEventListener('click', () => seekBy(-15));
+      document.getElementById('forward15Btn').addEventListener('click', () => seekBy(15));
+      document.getElementById('carRew15Btn').addEventListener('click', () => seekBy(-15));
+      document.getElementById('carFwd15Btn').addEventListener('click', () => seekBy(15));
+
+      seekBar.addEventListener('input', () => {
+        if (!state.currentItem || state.currentItem.isLive) return;
+        if (isFinite(audio.duration)) {
+          audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+        }
+      });
+
+      document.getElementById('favCurrentBtn').addEventListener('click', () => {
+        if (state.currentItem) toggleFavorite(state.currentItem.id);
+      });
+
+      speedBtn.addEventListener('click', () => {
+        const idx = SPEEDS.indexOf(state.playbackRate);
+        state.playbackRate = SPEEDS[(idx + 1) % SPEEDS.length];
+        speedBtn.textContent = state.playbackRate + 'x';
+        if (state.currentItem && !state.currentItem.isLive) {
+          audio.playbackRate = state.playbackRate;
+        }
+        showToast(`سرعة التشغيل: ${state.playbackRate}x`);
+      });
+
+      document.getElementById('muteBtn').addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        muteIcon.setAttribute('data-lucide', audio.muted ? 'volume-x' : 'volume-2');
+        lucide.createIcons();
+      });
+
+      volumeBar.addEventListener('input', () => {
+        audio.volume = Number(volumeBar.value);
+        if (audio.volume > 0 && audio.muted) {
+          audio.muted = false;
+          muteIcon.setAttribute('data-lucide', 'volume-2');
+          lucide.createIcons();
+        }
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value;
+        renderList();
+      });
+
+      document.getElementById('refreshEgyptBtn').addEventListener('click', () => loadEgyptStations(true));
+      document.getElementById('searchOnlineBtn').addEventListener('click', searchOnlineStations);
+      document.getElementById('dismissHintBtn').addEventListener('click', () => apiHintBar.classList.add('hidden'));
+
+      // Local Files Picker
+      document.getElementById('pickFilesBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let firstAdded = null;
+        files.forEach((file, i) => {
+          const url = URL.createObjectURL(file);
+          const cleanName = file.name.replace(/\.[^.]+$/, '');
+          const mb = (file.size / (1024 * 1024)).toFixed(1);
+          const track = {
+            id: 'local-' + Date.now() + '-' + i,
+            name: cleanName,
+            subtitle: `ملف محلي • ${mb} ميجابايت`,
+            category: 'local',
+            url: url,
+            isLive: false,
+            tag: 'جهازك'
+          };
+          state.localTracks.push(track);
+          if (!firstAdded) firstAdded = track;
+        });
+        fileInput.value = '';
+        state.activeTab = 'local';
+        renderTabs();
+        renderList();
+        showToast(`تمت إضافة ${files.length} ملف صوتي`);
+        if (firstAdded && !state.isPlaying) {
+          playItem(firstAdded, state.localTracks);
+        }
+      });
+
+      document.getElementById('shuffleLocalBtn').addEventListener('click', () => {
+        if (state.localTracks.length < 2) return;
+        for (let i = state.localTracks.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.localTracks[i], state.localTracks[j]] = [state.localTracks[j], state.localTracks[i]];
+        }
+        renderList();
+        showToast('تم خلط ترتيب الملفات عشوائياً');
+      });
+
+      document.getElementById('repeatModeBtn').addEventListener('click', () => {
+        const order = ['all', 'one', 'off'];
+        state.repeatMode = order[(order.indexOf(state.repeatMode) + 1) % order.length];
+        repeatIcon.setAttribute('data-lucide', state.repeatMode === 'one' ? 'repeat-1' : 'repeat');
+        repeatIcon.classList.toggle('text-emerald-400', state.repeatMode !== 'off');
+        lucide.createIcons();
+        const labels = { all: 'تكرار الكل', one: 'تكرار المقطع', off: 'إيقاف التكرار' };
+        showToast(labels[state.repeatMode]);
+      });
+
+      // Car Mode
+      document.getElementById('carModeToggleBtn').addEventListener('click', () => {
+        carModeOverlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        renderQuickPresets();
+      });
+      document.getElementById('exitCarModeBtn').addEventListener('click', () => {
+        carModeOverlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      });
+
+      // Add Stream Modal
+      document.getElementById('addStreamBtn').addEventListener('click', () => addStreamModal.classList.remove('hidden'));
+      document.getElementById('closeAddStreamModal').addEventListener('click', () => addStreamModal.classList.add('hidden'));
+      document.getElementById('cancelAddStreamBtn').addEventListener('click', () => addStreamModal.classList.add('hidden'));
+      document.getElementById('addStreamForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('customNameInput').value.trim();
+        const url = document.getElementById('customUrlInput').value.trim();
+        const category = document.getElementById('customCategoryInput').value;
+        if (!name || !url) return;
+        const item = {
+          id: 'custom-' + Date.now(),
+          name,
+          subtitle: 'رابط مضاف يدوياً • بث مباشر',
+          category,
+          url,
+          isLive: true,
+          custom: true,
+          tag: 'مخصص'
+        };
+        state.customStations.unshift(item);
+        safeSet('car_audio_custom_stations', state.customStations);
+        addStreamModal.classList.add('hidden');
+        document.getElementById('addStreamForm').reset();
+        state.activeTab = category;
+        renderTabs();
+        renderQuickPresets();
+        renderList();
+        playItem(item, getCurrentFilteredList());
+        showToast('تم حفظ وتشغيل المحطة');
+      });
+
+      // Sleep Timer Modal
+      document.getElementById('sleepTimerBtn').addEventListener('click', () => sleepModal.classList.remove('hidden'));
+      document.getElementById('closeSleepModal').addEventListener('click', () => sleepModal.classList.add('hidden'));
+      document.querySelectorAll('.sleep-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setSleepTimer(Number(btn.getAttribute('data-sleep')));
+          sleepModal.classList.add('hidden');
+        });
+      });
+
+      // Keyboard shortcuts (Space, Left/Right arrows)
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.code === 'ArrowRight') {
+          seekBy(-15);
+        } else if (e.code === 'ArrowLeft') {
+          seekBy(15);
+        }
+      });
+
+      // ---------- Init ----------
+      renderTabs();
+      renderQuickPresets();
+      renderList();
+      updatePlayerUI();
+      lucide.createIcons();
+
+      // Auto-load Egyptian live stations in the background
+      loadEgyptStations(false);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Service Worker Registration
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Android/Chrome Install Prompt
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('flex');
+        }
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('flex');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('flex');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
