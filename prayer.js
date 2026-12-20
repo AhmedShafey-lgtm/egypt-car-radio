@@ -153,6 +153,12 @@
     $('adhanAlert').classList.remove('hidden');
     const audio = document.getElementById('audioEl');
     const playing = audio && !audio.paused;
+    const videoPlaying = window.Maspero && window.Maspero.isPlaying();
+    if (videoPlaying && s.onAdhan !== 'none') {
+      window.Maspero.pause();
+      clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => { if (window.CarApp) window.CarApp.resume(); }, 4 * 60000);
+    }
     if (playing && s.onAdhan !== 'none') {
       const cur = window.CarApp && window.CarApp.current();
       const isQuranRadio = cur && cur.id === 'quran-cairo';

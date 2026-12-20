@@ -240,6 +240,7 @@
     if (!id) return null;
     const m = /^q-(\d+)-(\d+)$/.exec(id);
     if (m) return makeSurahItem(Number(m[1]), Number(m[2]));
+    if (id.startsWith('yt-') && window.Maspero) return window.Maspero.itemById(id);
     return getAllStations().find(i => i.id === id) || state.localTracks.find(t => t.id === id) || null;
   }
   const isFav = id => state.favorites.includes(id);
@@ -359,6 +360,8 @@
         : getAllStations().filter(s => s.category === 'quran');
     } else if (tab === 'heritage' || tab === 'classics') {
       items = getAllStations().filter(s => s.category === tab);
+    } else if (tab === 'maspero') {
+      items = window.Maspero ? (q ? window.Maspero.items() : window.Maspero.list()) : [];
     } else if (tab === 'local') {
       items = state.localTracks;
     } else if (tab === 'favorites') {
@@ -380,6 +383,16 @@
   function playItem(item, queue) {
     if (!item) return;
     showPlayerMessage('');
+    if (item.kind === 'video') {
+      audio.pause();
+      state.currentItem = item; state.currentQueue = [item]; state.currentIndex = 0;
+      state.isPlaying = false; state.isLoading = true; state.episode = '';
+      loadLyricsFor(item);
+      if (window.Maspero) window.Maspero.play(item);
+      updatePlayerUI(); renderList(); renderQuickPresets();
+      return;
+    }
+    if (window.Maspero && window.Maspero.current()) window.Maspero.stop();
     state.currentItem = item;
     state.retry = 0;
     state.usingBackup = false;
@@ -458,6 +471,10 @@
   }
 
   function togglePlayPause() {
+    if (state.currentItem && state.currentItem.kind === 'video' && window.Maspero) {
+      if (window.Maspero.current()) window.Maspero.toggle(); else playItem(state.currentItem);
+      return;
+    }
     if (!state.currentItem) {
       const list = getCurrentFilteredList();
       const first = list[0] || BUILTIN_STATIONS[0];
@@ -475,6 +492,7 @@
   }
 
   function playRelative(step) {
+    if (state.currentItem && state.currentItem.kind === 'video' && window.Maspero) { if (step > 0) window.Maspero.next(); else window.Maspero.prev(); return; }
     const list = state.currentQueue.length > 0 ? state.currentQueue : getCurrentFilteredList();
     if (!list.length) { showToast('لا توجد عناصر أخرى'); return; }
     let idx = state.currentIndex;
@@ -483,13 +501,14 @@
   }
 
   function seekBy(seconds) {
+    if (state.currentItem && state.currentItem.kind === 'video' && window.Maspero) { window.Maspero.seekBy(seconds); return; }
     if (!state.currentItem || state.currentItem.isLive) return;
     if (isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
   }
 
   // ---------- صورة لكل محطة/سورة (لشاشة القفل وشاشة السيارة) ----------
   const artCache = new Map();
-  const CAT_TITLE = { quran: 'القرآن الكريم', adhkar: 'أذكار وروحانيات', radio: 'إذاعات مصر', heritage: 'تراث وطرب', classics: 'كلاسيكيات أجنبية', surah: 'المصحف المرتل', local: 'ملفاتي' };
+  const CAT_TITLE = { maspero: 'ذاكرة ماسبيرو', quran: 'القرآن الكريم', adhkar: 'أذكار وروحانيات', radio: 'إذاعات مصر', heritage: 'تراث وطرب', classics: 'كلاسيكيات أجنبية', surah: 'المصحف المرتل', local: 'ملفاتي' };
   function artworkFor(item) {
     const cs = getComputedStyle(document.documentElement);
     const themed = document.body.classList.contains('themed');
@@ -843,7 +862,7 @@
   const CATEGORY_LABEL = { adhkar: 'أذكار وروحانيات • مباشر', quran: 'إذاعة القرآن الكريم • مباشر', radio: 'إذاعة مباشرة', heritage: 'تراث وطرب • مباشر', classics: 'كلاسيكيات أجنبية • مباشر' };
   function updatePlayerUI() {
     const item = state.currentItem;
-    const iconName = !item ? 'radio' : item.kind === 'surah' ? 'book-open' : item.isLive ? 'radio' : 'music';
+    const iconName = !item ? 'radio' : item.kind === 'video' ? 'library' : item.kind === 'surah' ? 'book-open' : item.isLive ? 'radio' : 'music';
     updateDiscArt();
     setIcon('miniIcon', iconName);
 
@@ -851,19 +870,19 @@
       els.liveBadge.classList.add('hidden');
       els.seekBar.disabled = true;
     } else {
-      const catLabel = item.kind === 'surah' ? (state.offline.has(item.id) ? 'المصحف المرتل • محفوظ على الجهاز' : 'المصحف المرتل')
+      const catLabel = item.kind === 'video' ? 'ذاكرة ماسبيرو • الإذاعة المصرية' : item.kind === 'surah' ? (state.offline.has(item.id) ? 'المصحف المرتل • محفوظ على الجهاز' : 'المصحف المرتل')
         : item.kind === 'local' ? 'ملف من جهازك' : (CATEGORY_LABEL[item.category] || 'بث مباشر');
       const status = state.isLoading ? 'جاري التحميل...' : (state.isPlaying ? 'يعمل الآن' : 'متوقف مؤقتاً');
       els.nowCategory.textContent = state.isLoading ? 'جاري الاتصال...' : catLabel;
       els.nowTitle.textContent = item.name;
-      els.nowSubtitle.textContent = item.subtitle || '';
+      els.nowSubtitle.textContent = item.kind === 'video' && state.episode ? state.episode : (item.subtitle || '');
       els.miniTitle.textContent = item.name;
       els.miniSubtitle.textContent = status;
       els.carCategory.textContent = state.isLoading ? 'جاري الاتصال...' : catLabel;
       els.carTitle.textContent = item.name;
       if (!(state.lyrics && state.lyrics.synced)) els.carSubtitle.textContent = status;
       els.liveBadge.classList.toggle('hidden', !item.isLive);
-      els.progressSection.classList.toggle('hidden', Boolean(item.isLive));
+      els.progressSection.classList.toggle('hidden', Boolean(item.isLive) || item.kind === 'video');
       els.carSeekButtons.classList.toggle('hidden', Boolean(item.isLive));
       els.seekBar.disabled = Boolean(item.isLive);
     }
@@ -898,6 +917,7 @@
   }
 
   const TAB_NOTES = {
+    maspero: 'من القوائم الرسمية لإذاعة ماسبيرو على YouTube، وتعمل داخل التطبيق. شروط YouTube تمنع التشغيل والشاشة مقفلة، فاستمع ووضع السيارة مفتوح.',
     heritage: 'أم كلثوم وفيروز والطرب الأصيل والدراما الإذاعية — بث مباشر على مدار الساعة.',
     classics: 'إذاعات للأغاني الأجنبية الكلاسيكية (الستينات والسبعينات والمطربون الكلاسيكيون). هي إذاعات وليست اختياراً لأغنية بعينها؛ أغانيك الخاصة تضعها في تبويب "ملفاتي" مع كلماتها.',
   };
@@ -915,12 +935,13 @@
     const tab = state.activeTab;
     const isLocal = tab === 'local';
     const isQuran = tab === 'quran';
+    const mp = $('masperoPanel'); if (mp) mp.classList.toggle('hidden', tab !== 'maspero');
     els.localPanelHeader.classList.toggle('hidden', !isLocal);
     els.quranPanel.classList.toggle('hidden', !isQuran);
     els.surahControls.classList.toggle('hidden', !(isQuran && state.quranMode === 'surah'));
     els.searchSection.classList.toggle('hidden', isLocal && state.localTracks.length === 0);
     els.onlineActions.classList.toggle('hidden', !(tab === 'radio' || (isQuran && state.quranMode === 'radio')));
-    els.searchInput.placeholder = isQuran && state.quranMode === 'surah' ? 'ابحث عن سورة (الاسم أو الرقم)...' : 'ابحث بالاسم...';
+    els.searchInput.placeholder = isQuran && state.quranMode === 'surah' ? 'ابحث عن سورة (الاسم أو الرقم)...' : tab === 'maspero' ? 'ابحث في ذاكرة ماسبيرو (اسم المسلسل أو الممثل)...' : 'ابحث بالاسم...';
     els.tabNote.textContent = TAB_NOTES[tab] || '';
     els.tabNote.classList.toggle('hidden', !TAB_NOTES[tab]);
     els.localCountBadge.textContent = String(state.localTracks.length);
@@ -954,12 +975,14 @@
       const off = isSurah && state.offline.has(item.id);
       const dl = isSurah && downloading.has(item.id);
       const color = cur ? 'bg-emerald-500 text-white'
+        : item.kind === 'video' ? 'bg-amber-900/40 text-amber-300'
         : isSurah ? 'bg-teal-900/60 text-teal-300'
         : item.category === 'quran' || item.category === 'adhkar' ? 'bg-teal-900/60 text-teal-300'
         : item.category === 'heritage' ? 'bg-amber-900/40 text-amber-300'
         : item.category === 'classics' ? 'bg-indigo-900/50 text-indigo-300'
         : item.kind === 'local' ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800 text-emerald-400';
-      const icon = cur && state.isPlaying ? 'pause' : isSurah ? '' : item.isLive ? 'radio' : 'music';
+      const icon = cur && state.isPlaying ? 'pause' : isSurah ? '' : item.kind === 'video' ? 'library' : item.isLive ? 'radio' : 'music';
+      const mprog = item.kind === 'video' && window.Maspero ? window.Maspero.progressText(item) : '';
       const resumeT = !item.isLive && state.resume[item.id];
       return `
         <div class="rounded-2xl p-3.5 border transition flex items-center gap-3 ${cur ? 'bg-emerald-950/50 border-emerald-500/70 shadow-lg shadow-emerald-950/40' : 'bg-[#131d31] border-slate-800 hover:border-slate-600'}">
@@ -972,7 +995,7 @@
               ${item.custom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold shrink-0">مضاف</span>' : ''}
               ${off ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">محفوظ</span>' : ''}
             </div>
-            <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.subtitle)}${resumeT ? ` • توقفت عند ${formatTime(resumeT)}` : ''}</p>
+            <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.subtitle)}${resumeT ? ` • توقفت عند ${formatTime(resumeT)}` : ''}${mprog ? ` • ${mprog}` : ''}</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             ${isSurah ? `<button type="button" data-dl-id="${escapeHtml(item.id)}" title="${off ? 'حذف التنزيل' : 'تنزيل للاستماع دون إنترنت'}" class="w-9 h-9 rounded-xl hover:bg-slate-700/70 flex items-center justify-center transition active:scale-90 ${off ? 'text-emerald-400' : 'text-slate-400'}">
@@ -1038,6 +1061,7 @@
         if (step >= 20) {
           clearInterval(fade);
           audio.pause();
+          if (window.Maspero) window.Maspero.pause();
           audio.volume = startVol;
           els.sleepTimerLabel.textContent = 'مؤقت';
           showToast('توقف الصوت بانتهاء مؤقت النوم');
@@ -1163,11 +1187,13 @@
     document.body.style.overflow = 'hidden';
     renderQuickPresets();
     requestWakeLock();
+    if (window.Maspero) window.Maspero.syncCarClass();
   });
   $('exitCarModeBtn').addEventListener('click', () => {
     els.carModeOverlay.classList.add('hidden');
     document.body.style.overflow = '';
     releaseWakeLock();
+    if (window.Maspero) window.Maspero.syncCarClass();
   });
 
   $('addStreamBtn').addEventListener('click', () => els.addStreamModal.classList.remove('hidden'));
@@ -1220,15 +1246,24 @@
   window.CarApp = {
     surahNames: SURAH_NAMES,
     current: () => state.currentItem,
-    allItems: () => [...getAllStations(), ...state.localTracks],
+    allItems: () => [...getAllStations(), ...state.localTracks, ...(window.Maspero ? window.Maspero.items() : [])],
+    isPlaying: () => state.isPlaying,
+    rerender: () => renderList(),
+    _videoState({ playing, loading, episode }) {
+      if (!state.currentItem || state.currentItem.kind !== 'video') return;
+      state.isPlaying = playing; state.isLoading = loading;
+      if (episode) state.episode = episode;
+      updatePlayerUI();
+    },
+    _videoClosed() { state.currentItem = null; state.isPlaying = false; state.isLoading = false; updatePlayerUI(); renderList(); },
     next: () => playRelative(1),
     prev: () => playRelative(-1),
-    pause: () => audio.pause(),
+    pause: () => { audio.pause(); if (window.Maspero) window.Maspero.pause(); },
     resume() { if (state.currentItem && audio.paused) togglePlayPause(); else if (!state.currentItem) togglePlayPause(); },
     playById(id) {
       const it = findItemById(id);
       if (!it) return false;
-      const list = it.kind === 'local' ? state.localTracks : getAllStations().filter(s => s.category === it.category);
+      const list = it.kind === 'local' ? state.localTracks : it.kind === 'video' ? [it] : getAllStations().filter(s => s.category === it.category);
       playItem(it, list.length ? list : [it]);
       return true;
     },
