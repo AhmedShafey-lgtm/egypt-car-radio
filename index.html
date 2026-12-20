@@ -46,6 +46,51 @@
     .lyric-line.active { opacity: 1; color: #6ee7b7; transform: scale(1.03); }
     .lyric-tr { font-size: 12px; color: #94a3b8; }
     .lyric-line.active .lyric-tr { color: #fcd34d; }
+
+    /* ===== Hijri themes ===== */
+    body.themed { background-color: var(--page-bg) !important; }
+    body.themed::before { content: ""; position: fixed; inset: 0; background-image: var(--pattern); opacity: .045; pointer-events: none; z-index: 0; }
+    body.themed > * { position: relative; z-index: 1; }
+    body.themed > header { position: sticky; z-index: 30; }
+    body.themed > #miniPlayer { position: fixed; z-index: 20; }
+    body.themed > #carModeOverlay, body.themed > #addStreamModal, body.themed > #sleepModal, body.themed > #themeModal { position: fixed; z-index: 50; }
+    body.themed > #toast { position: fixed; z-index: 60; }
+    body.themed header { background-color: color-mix(in srgb, var(--page-bg) 88%, transparent) !important; }
+    body.themed .bg-emerald-600, body.themed .bg-emerald-500 { background-color: var(--acc) !important; }
+    body.themed .hover\:bg-emerald-500:hover { background-color: var(--acc2) !important; }
+    body.themed .text-emerald-400, body.themed .text-emerald-300 { color: var(--ink) !important; }
+    body.themed .border-emerald-400, body.themed .border-emerald-500\/70, body.themed .border-emerald-500\/30, body.themed .border-emerald-500\/40 { border-color: color-mix(in srgb, var(--acc) 70%, transparent) !important; }
+    body.themed .bg-emerald-950\/50, body.themed .bg-emerald-600\/20, body.themed .bg-emerald-600\/25 { background-color: var(--acc-soft) !important; }
+    body.themed .from-emerald-500, body.themed .from-emerald-600\/30 { --tw-gradient-from: var(--acc) var(--tw-gradient-from-position); --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    body.themed .to-teal-600, body.themed .to-teal-700 { --tw-gradient-to: var(--acc2) var(--tw-gradient-to-position); }
+    body.themed .hover\:from-emerald-400:hover { --tw-gradient-from: var(--acc2) var(--tw-gradient-from-position); --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    body.themed .hover\:to-teal-500:hover { --tw-gradient-to: var(--acc) var(--tw-gradient-to-position); }
+    body.themed .eq-bar { background: linear-gradient(to top, var(--acc), var(--ink)); }
+    body.themed input[type="range"]::-webkit-slider-thumb { background: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+    body.themed input[type="range"]::-moz-range-thumb { background: var(--acc); }
+    body.themed #carModeOverlay { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--acc) 22%, #050a14), #050a14 60%) !important; }
+    body.themed .lyric-line.active { color: var(--ink); }
+    .khayamiya-strip { background-image: var(--khayamiya); background-size: auto 100%; background-repeat: repeat-x; }
+    .season-banner { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 30%, var(--page-bg, #0b1220)), color-mix(in srgb, var(--acc2) 18%, var(--page-bg, #0b1220)) 70%); border-color: color-mix(in srgb, var(--acc) 45%, transparent); padding-bottom: 1.35rem; }
+    .season-banner::after { content: ""; position: absolute; inset: 0; background-image: var(--pattern); opacity: .08; pointer-events: none; }
+    .banner-title { font-size: 1.15rem; }
+    .banner-big .banner-title { font-size: 1.6rem; }
+    .banner-big { box-shadow: 0 10px 40px -10px color-mix(in srgb, var(--acc) 60%, transparent); }
+    .banner-ink { color: var(--ink); }
+    .banner-chip { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: rgb(0 0 0 / .35); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+    .banner-btn { background: var(--acc); color: #fff; }
+    .khatma-bar { background: linear-gradient(to left, var(--ink), var(--acc)); transition: width .6s ease; }
+    .banner-decor .decor-box { width: 100%; height: 100%; padding: 10px; display: flex; align-items: center; justify-content: center; }
+    .banner-decor .skyline-mini { align-items: flex-end; opacity: .5; padding: 0; }
+    .car-season .fanous { width: 34px !important; }
+    .car-season-title { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+    .lantern-row { display: flex; align-items: flex-start; gap: 6px; margin-top: -2px; }
+    .fanous { transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255, 196, 0, .45)); }
+    @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    .theme-opt { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #0f172a; border: 1px solid #1e293b; font-size: 12px; font-weight: 700; color: #e2e8f0; text-align: right; }
+    .theme-opt.active { border-color: var(--acc, #10b981); background: color-mix(in srgb, var(--acc, #10b981) 18%, #0f172a); }
+    .theme-swatch { width: 22px; height: 22px; border-radius: 8px; flex-shrink: 0; }
+    @media (prefers-reduced-motion: reduce) { .fanous { animation: none; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0b1220] text-slate-100 selection:bg-emerald-500/30">
@@ -63,7 +108,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">راديو ومشغل السيارة</h1>
-          <p class="text-[11px] text-slate-400 truncate">القرآن الكريم • إذاعات مصر • التراث • الكلاسيكيات</p>
+          <p id="headerSub" class="text-[11px] text-slate-400 truncate">القرآن الكريم • إذاعات مصر • التراث • الكلاسيكيات</p>
         </div>
       </div>
 
@@ -72,6 +117,10 @@
           class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shadow-lg transition active:scale-95">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span class="hidden sm:inline">تثبيت</span>
+        </button>
+        <button id="themeBtn" type="button" title="الثيمات والتاريخ الهجري"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95">
+          <i data-lucide="palette" class="w-4 h-4 text-amber-300"></i>
         </button>
         <button id="sleepTimerBtn" type="button" title="مؤقت النوم"
           class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95">
@@ -86,13 +135,33 @@
         <button id="carModeToggleBtn" type="button" title="وضع السيارة"
           class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-900/30 transition active:scale-95">
           <i data-lucide="car" class="w-4 h-4"></i>
-          <span>وضع السيارة</span>
+          <span class="hidden sm:inline">وضع السيارة</span>
         </button>
       </div>
     </div>
+    <div id="themeStrip" class="hidden khayamiya-strip h-2"></div>
   </header>
 
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-36 sm:pb-40">
+
+    <!-- Season Banner (ثيم الشهر الهجري) -->
+    <section id="seasonBanner" class="hidden season-banner relative overflow-hidden mb-4 rounded-3xl border p-4 sm:p-5">
+      <div id="bannerDecor" class="banner-decor absolute top-0 bottom-3 left-0 w-32 sm:w-44 pointer-events-none flex items-start justify-center"></div>
+      <div class="relative pl-28 sm:pl-44">
+        <p id="bannerKicker" class="text-[11px] font-bold opacity-80 banner-ink"></p>
+        <h2 id="bannerTitle" class="banner-title font-extrabold text-white leading-tight mt-0.5"></h2>
+        <p id="bannerText" class="text-xs sm:text-sm text-slate-200 mt-1"></p>
+        <div id="bannerChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+        <div id="khatmaBox" class="hidden mt-3">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="khatmaText" class="text-[11px] font-bold text-slate-100"></span>
+            <button id="khatmaContinue" type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold banner-btn">تابع الختمة</button>
+          </div>
+          <div class="h-2 rounded-full bg-black/40 overflow-hidden"><div id="khatmaBar" class="h-full rounded-full khatma-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="khayamiya-strip absolute bottom-0 inset-x-0 h-2.5"></div>
+    </section>
 
     <!-- Quick Presets -->
     <section class="mb-4">
@@ -107,8 +176,9 @@
     </section>
 
     <!-- Main Player -->
-    <section class="mb-5 rounded-3xl bg-gradient-to-br from-[#162238] via-[#131d31] to-[#0f172a] border border-slate-700/60 p-4 sm:p-6 shadow-2xl">
-      <div class="flex flex-col sm:flex-row items-center gap-5">
+    <section class="hero-card relative overflow-hidden mb-5 rounded-3xl bg-gradient-to-br from-[#162238] via-[#131d31] to-[#0f172a] border border-slate-700/60 p-4 sm:p-6 shadow-2xl">
+      <div id="heroDecor" class="absolute inset-x-0 bottom-0 h-20 pointer-events-none opacity-[0.12]"></div>
+      <div class="relative flex flex-col sm:flex-row items-center gap-5">
         <div class="relative shrink-0">
           <div id="discArt" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-emerald-600/30 via-teal-700/30 to-slate-900 border border-emerald-500/30 flex items-center justify-center shadow-inner overflow-hidden">
             <i id="discIcon" data-lucide="radio" class="w-11 h-11 text-emerald-400"></i>
@@ -324,6 +394,7 @@
     </div>
 
     <div class="flex-1 flex flex-col items-center justify-center text-center max-w-2xl mx-auto w-full">
+      <div id="carSeason" class="car-season mb-4 flex items-end justify-center gap-3"></div>
       <p id="carCategory" class="text-sm sm:text-base font-bold text-emerald-400 mb-2">جاهز للتشغيل</p>
       <h2 id="carTitle" class="text-2xl sm:text-4xl font-extrabold text-white leading-snug mb-2 line-clamp-2">لا يوجد صوت يعمل</h2>
       <p id="carSubtitle" class="text-sm sm:text-lg text-slate-300 mb-6 min-h-[1.75rem]">اضغط تشغيل أو اختر إحدى المحطات السريعة بالأسفل</p>
@@ -401,8 +472,30 @@
     </div>
   </div>
 
+  <!-- Theme Settings Modal -->
+  <div id="themeModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-[#131d31] border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2"><i data-lucide="palette" class="w-5 h-5 text-amber-300"></i>الثيمات والتاريخ الهجري</h3>
+        <button id="closeThemeModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">يتغير شكل التطبيق تلقائياً مع كل شهر هجري، مع احتفاء خاص برمضان والأعياد. اختر شهراً لمعاينة ثيمه.</p>
+      <div id="themeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4"></div>
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
+        <p class="text-xs font-bold text-slate-200 mb-1">ضبط التاريخ الهجري حسب رؤية الهلال في مصر</p>
+        <p id="offsetPreview" class="text-[11px] text-slate-400 mb-2"></p>
+        <div class="flex items-center gap-2">
+          <button id="offsetMinus" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">−</button>
+          <span id="offsetLabel" class="flex-1 text-center text-sm font-bold text-white"></span>
+          <button id="offsetPlus" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script src="./app.js"></script>
+  <script src="./theme.js"></script>
 </body>
 </html>

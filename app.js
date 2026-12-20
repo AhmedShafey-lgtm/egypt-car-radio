@@ -536,6 +536,7 @@
     if (!it) return;
     if (it.isLive) { handleStreamFailure(); return; }
     delete state.resume[it.id]; safeSet('car_audio_resume', state.resume);
+    if (it.kind === 'surah' && window.HijriTheme) window.HijriTheme.surahDone(it.surahNo);
     if (state.repeatMode === 'one') { audio.currentTime = 0; audio.play(); }
     else if (state.repeatMode === 'all' || state.currentIndex < state.currentQueue.length - 1) playRelative(1);
     else { state.isPlaying = false; updatePlayerUI(); }
@@ -1150,6 +1151,17 @@
     if (!a) return;
     try { if (new URL(a.href, location.href).origin !== location.origin) e.preventDefault(); } catch (err) { e.preventDefault(); }
   }, true);
+
+  // واجهة يستخدمها ملف الثيمات (متابعة ختمة رمضان)
+  window.CarApp = {
+    playSurah(n) {
+      state.activeTab = 'quran'; state.quranMode = 'surah';
+      safeSet('car_audio_tab', 'quran'); safeSet('car_audio_qmode', 'surah');
+      renderTabs(); renderList();
+      const item = makeSurahItem(state.moshafId, n) || makeSurahItem(118, n);
+      if (item) playItem(item, surahListFor(item.moshafId));
+    },
+  };
 
   // ---------- Init ----------
   renderMoshafSelect();
