@@ -68,7 +68,7 @@
     return apiReady;
   }
   function notify(playing, loading) {
-    if (window.CarApp && window.CarApp._videoState) window.CarApp._videoState({ playing, loading, episode: episodeTitle() });
+    if (window.CarApp && window.CarApp._videoState) window.CarApp._videoState({ playing, loading, episode: playing ? episodeTitle() : '' });
   }
   function episodeTitle() {
     try { const d = player && player.getVideoData && player.getVideoData(); return d && d.title ? d.title : ''; } catch (e) { return ''; }
@@ -92,9 +92,9 @@
     try { await loadApi(); } catch (e) { $('videoNow').textContent = 'تعذر تحميل مشغّل YouTube'; notify(false, false); return; }
     const saved = progress()[item.pid] || { i: 0, t: 0 };
     const vars = { listType: 'playlist', list: item.pid, index: saved.i || 0, playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1, hl: 'ar', cc_load_policy: 0 };
-    if (player && player.loadPlaylist) {
-      player.loadPlaylist({ listType: 'playlist', list: item.pid, index: saved.i || 0, startSeconds: saved.t || 0 });
-    } else {
+    // مشغّل جديد لكل برنامج: أضمن من تحميل قائمة جديدة في المشغّل نفسه
+    if (player) { try { player.destroy(); } catch (e) { /* ignore */ } player = null; }
+    {
       $('ytHost').innerHTML = '<div id="ytPlayer"></div>';
       player = new YT.Player('ytPlayer', {
         host: 'https://www.youtube-nocookie.com',

@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>راديو ومشغل السيارة | القرآن الكريم وإذاعات مصر والتراث</title>
   <!-- كل الموارد محلية: لا تحميل من مواقع خارجية، ويعمل التطبيق بعد تثبيته دون اتصال -->
-  <link rel="stylesheet" href="./assets/fonts.css?v=3.2" />
-  <link rel="stylesheet" href="./assets/app.css?v=3.2" />
-  <script src="./assets/lucide.min.js?v=3.2"></script>
+  <link rel="stylesheet" href="./assets/fonts.css?v=3.3" />
+  <link rel="stylesheet" href="./assets/app.css?v=3.3" />
+  <script src="./assets/lucide.min.js?v=3.3"></script>
   <style>
     html, body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
@@ -48,9 +48,9 @@
     .lyric-line.active .lyric-tr { color: #fcd34d; }
 
     /* ===== Hijri themes ===== */
-    body.themed { background-color: var(--page-bg) !important; }
-    body.themed::before { content: ""; position: fixed; inset: 0; background-image: var(--pattern); opacity: .045; pointer-events: none; z-index: 0; }
-    body.themed > main { position: relative; z-index: 1; }
+    html { background-color: var(--page-bg, #0b1220); }
+    body.themed { background-color: transparent !important; }
+    body.themed::before { content: ""; position: fixed; inset: 0; background-image: var(--pattern); opacity: .045; pointer-events: none; z-index: -1; }
     body.themed header { background-color: color-mix(in srgb, var(--page-bg) 88%, transparent) !important; }
     body.themed .bg-emerald-600, body.themed .bg-emerald-500 { background-color: var(--acc) !important; }
     body.themed .hover\:bg-emerald-500:hover { background-color: var(--acc2) !important; }
@@ -421,7 +421,7 @@
         <div>
           <p class="font-bold text-slate-200 mb-1">نصائح:</p>
           <p>اربط الجوال بالسيارة عبر البلوتوث ثم فعّل <strong class="text-emerald-400">وضع السيارة</strong>: أزرار كبيرة، والشاشة لا تنطفئ، واسحب يميناً أو يساراً للتنقل بين المحطات. نزّل السور التي تسمعها كثيراً بزر السحابة لتعمل دون إنترنت، ويكمل المشغل السورة أو الملف من حيث توقفت.</p>
-          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 3.2 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
+          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 3.3 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
         </div>
       </div>
     </section>
@@ -598,12 +598,12 @@
 
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
-  <script src="./maspero-data.js?v=3.2"></script>
-  <script src="./maspero.js?v=3.2"></script>
-  <script src="./app.js?v=3.2"></script>
-  <script src="./theme.js?v=3.2"></script>
-  <script src="./assets/adhan.min.js?v=3.2"></script>
-  <script src="./prayer.js?v=3.2"></script>
-  <script src="./voice.js?v=3.2"></script>
+  <script src="./maspero-data.js?v=3.3"></script>
+  <script src="./maspero.js?v=3.3"></script>
+  <script src="./app.js?v=3.3"></script>
+  <script src="./theme.js?v=3.3"></script>
+  <script src="./assets/adhan.min.js?v=3.3"></script>
+  <script src="./prayer.js?v=3.3"></script>
+  <script src="./voice.js?v=3.3"></script>
 </body>
 </html>
