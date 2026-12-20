@@ -19,7 +19,12 @@
   catch (e) { longFmt = null; }
 
   const DAY = 864e5;
-  const settings = () => store.get('car_theme_settings', { mode: 'auto', month: 9, offset: 0 });
+  // الثيمات مفاجأة مع دخول كل شهر: لا معاينة يدوية، ومن اختار شهراً سابقاً يعود للوضع التلقائي
+  const settings = () => {
+    const s = store.get('car_theme_settings', { mode: 'auto', offset: 0 });
+    if (s.mode === 'manual') { s.mode = 'auto'; delete s.month; store.set('car_theme_settings', s); }
+    return s;
+  };
   function shifted(date) { return new Date(date.getTime() + (settings().offset || 0) * DAY); }
   function hijri(date) {
     const p = {};
@@ -228,7 +233,6 @@
     const real = hijri(new Date());
     const qs = new URLSearchParams(location.search).get('hijri'); // للتجربة: ?hijri=9-27
     if (qs && /^\d{1,2}-\d{1,2}$/.test(qs)) { const [mm, dd] = qs.split('-').map(Number); return { h: { m: mm, d: dd, y: real.y }, preview: true }; }
-    if (s.mode === 'manual') return { h: { m: s.month, d: 1, y: real.y }, preview: true, real };
     return { h: real, preview: false, real };
   }
 
@@ -335,17 +339,17 @@
     const s = settings();
     const grid = $('themeGrid');
     const opt = (val, label, sw) => {
-      const active = (val === 'auto' && s.mode === 'auto') || (val === 'off' && s.mode === 'off') || (typeof val === 'number' && s.mode === 'manual' && s.month === val);
+      const active = val === s.mode;
       return `<button type="button" data-theme-opt="${val}" class="theme-opt ${active ? 'active' : ''}">
         ${sw ? `<span class="theme-swatch" style="background:linear-gradient(135deg,${sw[0]},${sw[1]})"></span>` : ''}<span>${label}</span></button>`;
     };
-    grid.innerHTML = opt('auto', 'تلقائي حسب الشهر الهجري', null) +
-      Object.entries(THEMES).map(([m, t]) => opt(Number(m), t.name, [t.acc, t.acc2])).join('') +
+    const cur = THEMES[hijri(new Date()).m] || THEMES[1];
+    grid.innerHTML = opt('auto', 'تلقائي — يتغير مع دخول كل شهر هجري', [cur.acc, cur.acc2]) +
       opt('off', 'كلاسيكي بدون ثيم', ['#10b981', '#0d9488']);
     grid.querySelectorAll('[data-theme-opt]').forEach(b => b.addEventListener('click', () => {
       const v = b.getAttribute('data-theme-opt');
       const ns = settings();
-      if (v === 'auto' || v === 'off') ns.mode = v; else { ns.mode = 'manual'; ns.month = Number(v); }
+      ns.mode = v === 'off' ? 'off' : 'auto';
       store.set('car_theme_settings', ns);
       renderSettings(); apply();
     }));
