@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>راديو ومشغل السيارة | القرآن الكريم وإذاعات مصر والتراث</title>
   <!-- كل الموارد محلية: لا تحميل من مواقع خارجية، ويعمل التطبيق بعد تثبيته دون اتصال -->
-  <link rel="stylesheet" href="./assets/fonts.css?v=3.3" />
-  <link rel="stylesheet" href="./assets/app.css?v=3.3" />
-  <script src="./assets/lucide.min.js?v=3.3"></script>
+  <link rel="stylesheet" href="./assets/fonts.css?v=3.4" />
+  <link rel="stylesheet" href="./assets/app.css?v=3.4" />
+  <script src="./assets/lucide.min.js?v=3.4"></script>
   <style>
     html, body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
@@ -108,7 +108,9 @@
     .video-frame iframe, .video-frame #ytHost, .video-frame #ytPlayer { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .mcat-chip { flex-shrink: 0; padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; background: #131d31; border: 1px solid #1e293b; color: #cbd5e1; white-space: nowrap; }
     .mcat-chip.active { background: var(--acc, #059669); border-color: transparent; color: #fff; }
-    body.car-video #videoDock { position: fixed; z-index: 56; top: 72px; left: 50%; transform: translateX(-50%); width: min(94vw, 640px); margin: 0; }
+    body.car-video #videoDock { position: fixed; z-index: 56; top: 68px; left: 50%; transform: translateX(-50%); width: min(94vw, 600px, calc((100vh - 380px) * 1.55)); min-width: 200px; margin: 0; }
+    body.car-video #carPresetsGrid { display: none; }
+    @media (max-height: 700px) { body.car-video #carSeekButtons { display: none; } body.car-video #videoDock { width: min(94vw, 600px, calc((100vh - 320px) * 1.55)); } }
     body.car-video #carModeOverlay #carCategory, body.car-video #carModeOverlay #carTitle, body.car-video #carModeOverlay #carSubtitle, body.car-video #carModeOverlay #carSeason, body.car-video #carModeOverlay #carIftar { display: none; }
     body.car-video #carModeOverlay > .flex-1 { justify-content: flex-end; }
     @media (prefers-reduced-motion: reduce) { .fanous { animation: none; } }
@@ -421,7 +423,7 @@
         <div>
           <p class="font-bold text-slate-200 mb-1">نصائح:</p>
           <p>اربط الجوال بالسيارة عبر البلوتوث ثم فعّل <strong class="text-emerald-400">وضع السيارة</strong>: أزرار كبيرة، والشاشة لا تنطفئ، واسحب يميناً أو يساراً للتنقل بين المحطات. نزّل السور التي تسمعها كثيراً بزر السحابة لتعمل دون إنترنت، ويكمل المشغل السورة أو الملف من حيث توقفت.</p>
-          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 3.3 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
+          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 3.4 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
         </div>
       </div>
     </section>
@@ -598,12 +600,12 @@
 
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
-  <script src="./maspero-data.js?v=3.3"></script>
-  <script src="./maspero.js?v=3.3"></script>
-  <script src="./app.js?v=3.3"></script>
-  <script src="./theme.js?v=3.3"></script>
-  <script src="./assets/adhan.min.js?v=3.3"></script>
-  <script src="./prayer.js?v=3.3"></script>
-  <script src="./voice.js?v=3.3"></script>
+  <script src="./maspero-data.js?v=3.4"></script>
+  <script src="./maspero.js?v=3.4"></script>
+  <script src="./app.js?v=3.4"></script>
+  <script src="./theme.js?v=3.4"></script>
+  <script src="./assets/adhan.min.js?v=3.4"></script>
+  <script src="./prayer.js?v=3.4"></script>
+  <script src="./voice.js?v=3.4"></script>
 </body>
 </html>
