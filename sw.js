@@ -1,9 +1,13 @@
-const CACHE_NAME = 'egypt-car-radio-v4';
+const CACHE_NAME = 'egypt-car-radio-v5';
 const APP_SHELL = [
   './',
   './index.html',
   './app.js',
   './theme.js',
+  './prayer.js',
+  './voice.js',
+  './assets/adhan.min.js',
+  './privacy.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

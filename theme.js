@@ -242,6 +242,7 @@
       const hd = $('heroDecor'); if (hd) hd.innerHTML = '';
       updateHeaderDate();
       current = null;
+      afterApply();
       return;
     }
     const ctx = contextNow();
@@ -263,6 +264,11 @@
     const hd = $('heroDecor'); if (hd) hd.innerHTML = cairoSkyline(th.ink);
     renderBanner(th, ctx);
     updateHeaderDate();
+    afterApply();
+  }
+  function afterApply() {
+    if (window.PrayerTimesApp) window.PrayerTimesApp.refresh();
+    if (window.CarApp && window.CarApp.refreshArt) window.CarApp.refreshArt();
   }
 
   function decorFor(th) {
@@ -294,7 +300,11 @@
     $('bannerTitle').textContent = s.title;
     $('bannerText').textContent = s.text;
     $('bannerText').classList.toggle('hidden', !s.text);
-    $('bannerChips').innerHTML = s.chips.map(c => `<span class="banner-chip">${c}</span>`).join('');
+    const eidDays = (ctx.h.m === 10 && ctx.h.d <= 3) || (ctx.h.m === 12 && ctx.h.d >= 9 && ctx.h.d <= 13);
+    $('bannerChips').innerHTML = s.chips.map(c => `<span class="banner-chip">${c}</span>`).join('') +
+      (eidDays ? '<button type="button" data-banner-play="adh-eid" class="banner-chip banner-play">▶ تكبيرات العيد</button>' : '') +
+      (ctx.h.m === 9 ? '<button type="button" data-banner-play="quran-cairo" class="banner-chip banner-play">▶ إذاعة القرآن الكريم</button>' : '');
+    $('bannerChips').querySelectorAll('[data-banner-play]').forEach(b => b.addEventListener('click', () => window.CarApp && window.CarApp.playById(b.getAttribute('data-banner-play'))));
     const kb = $('khatmaBox');
     if (s.khatma) {
       const done = khatmaList(ctx.h.y);

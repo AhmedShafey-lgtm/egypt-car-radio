@@ -50,11 +50,7 @@
     /* ===== Hijri themes ===== */
     body.themed { background-color: var(--page-bg) !important; }
     body.themed::before { content: ""; position: fixed; inset: 0; background-image: var(--pattern); opacity: .045; pointer-events: none; z-index: 0; }
-    body.themed > * { position: relative; z-index: 1; }
-    body.themed > header { position: sticky; z-index: 30; }
-    body.themed > #miniPlayer { position: fixed; z-index: 20; }
-    body.themed > #carModeOverlay, body.themed > #addStreamModal, body.themed > #sleepModal, body.themed > #themeModal { position: fixed; z-index: 50; }
-    body.themed > #toast { position: fixed; z-index: 60; }
+    body.themed > main { position: relative; z-index: 1; }
     body.themed header { background-color: color-mix(in srgb, var(--page-bg) 88%, transparent) !important; }
     body.themed .bg-emerald-600, body.themed .bg-emerald-500 { background-color: var(--acc) !important; }
     body.themed .hover\:bg-emerald-500:hover { background-color: var(--acc2) !important; }
@@ -78,6 +74,7 @@
     .banner-big { box-shadow: 0 10px 40px -10px color-mix(in srgb, var(--acc) 60%, transparent); }
     .banner-ink { color: var(--ink); }
     .banner-chip { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: rgb(0 0 0 / .35); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+    .banner-play { cursor: pointer; background: var(--acc); color: #fff; border-color: transparent; }
     .banner-btn { background: var(--acc); color: #fff; }
     .khatma-bar { background: linear-gradient(to left, var(--ink), var(--acc)); transition: width .6s ease; }
     .banner-decor .decor-box { width: 100%; height: 100%; padding: 10px; display: flex; align-items: center; justify-content: center; }
@@ -90,6 +87,18 @@
     .theme-opt { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #0f172a; border: 1px solid #1e293b; font-size: 12px; font-weight: 700; color: #e2e8f0; text-align: right; }
     .theme-opt.active { border-color: var(--acc, #10b981); background: color-mix(in srgb, var(--acc, #10b981) 18%, #0f172a); }
     .theme-swatch { width: 22px; height: 22px; border-radius: 8px; flex-shrink: 0; }
+    .prayer-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; background: #0f172a; color: #cbd5e1; border: 1px solid #1e293b; }
+    .prayer-cell.active { background: color-mix(in srgb, var(--acc, #10b981) 25%, #0f172a); border-color: var(--acc, #10b981); color: #fff; }
+    .prayer-until { font-size: 11px; font-weight: 700; color: var(--ink, #6ee7b7); margin-inline-start: 4px; }
+    .ramadan-time { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--acc, #10b981) 40%, #0f172a), color-mix(in srgb, var(--acc2, #0d9488) 25%, #0f172a)); border: 1px solid color-mix(in srgb, var(--ink, #6ee7b7) 30%, transparent); }
+    .ramadan-time span:last-child { color: var(--ink, #6ee7b7); }
+    .adhkar-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px; background: color-mix(in srgb, var(--acc, #10b981) 22%, transparent); color: var(--ink, #6ee7b7); border: 1px solid color-mix(in srgb, var(--acc, #10b981) 45%, transparent); }
+    .onadhan-opt { padding: 9px 4px; border-radius: 12px; background: #0f172a; border: 1px solid #1e293b; font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .onadhan-opt.active { border-color: var(--acc, #10b981); background: color-mix(in srgb, var(--acc, #10b981) 20%, #0f172a); }
+    .adhan-alert { background: linear-gradient(135deg, var(--acc, #059669), var(--acc2, #0d9488)); color: #fff; }
+    [data-voice-btn].listening { background: #dc2626 !important; color: #fff !important; animation: pulseMic 1.1s ease-in-out infinite; }
+    @keyframes pulseMic { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .6); } 50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); } }
+    #discArt img { width: 100%; height: 100%; object-fit: cover; }
     @media (prefers-reduced-motion: reduce) { .fanous { animation: none; } }
   </style>
 </head>
@@ -163,6 +172,31 @@
       <div class="khayamiya-strip absolute bottom-0 inset-x-0 h-2.5"></div>
     </section>
 
+    <!-- Prayer Times -->
+    <section id="prayerCard" class="hidden mb-4 rounded-2xl bg-[#131d31] border border-slate-800 p-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="clock" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="prayerPlace" class="text-[11px] text-slate-400 truncate">مواقيت الصلاة</p>
+          <p id="prayerNext" class="text-sm font-extrabold text-white truncate"></p>
+        </div>
+        <button id="prayerExpandBtn" type="button" title="كل المواقيت" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          <i id="prayerExpandIcon" data-lucide="chevron-down" class="w-4 h-4"></i>
+        </button>
+        <button id="prayerSettingsBtn" type="button" title="المدينة والتنبيه" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="ramadanTimes" class="hidden grid grid-cols-2 gap-2 mt-3">
+        <div class="ramadan-time"><span class="text-[11px] font-bold">الإفطار (المغرب)</span><span id="iftarTime" class="text-lg font-extrabold tabular-nums"></span><span id="iftarUntil" class="text-[11px]"></span></div>
+        <div class="ramadan-time"><span class="text-[11px] font-bold">الإمساك (السحور)</span><span id="suhoorTime" class="text-lg font-extrabold tabular-nums"></span><span id="suhoorUntil" class="text-[11px]"></span></div>
+      </div>
+      <div id="prayerGrid" class="hidden grid grid-cols-6 gap-1.5 mt-3"></div>
+      <div id="adhkarChips" class="flex flex-wrap gap-1.5 empty:hidden mt-2"></div>
+    </section>
+
     <!-- Quick Presets -->
     <section class="mb-4">
       <div class="flex items-center justify-between mb-2">
@@ -233,6 +267,9 @@
               <button id="lyricsBtn" type="button" title="الكلمات" class="hidden w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 items-center justify-center transition active:scale-95">
                 <i data-lucide="mic-vocal" class="w-4 h-4"></i>
               </button>
+              <button data-voice-btn type="button" title="أمر صوتي" class="hidden w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition active:scale-95">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </button>
               <button id="speedBtn" type="button" title="سرعة التشغيل" class="h-10 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 tabular-nums transition active:scale-95">1x</button>
               <button id="muteBtn" type="button" title="كتم الصوت" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition active:scale-95">
                 <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
@@ -281,7 +318,8 @@
     <section id="quranPanel" class="hidden mb-4 space-y-2.5">
       <div class="flex gap-1.5 p-1 rounded-2xl bg-slate-900/70 border border-slate-800 w-full sm:w-fit">
         <button type="button" data-qmode="surah" class="qmode-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold">المصحف بالسورة</button>
-        <button type="button" data-qmode="radio" class="qmode-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold">إذاعات قرآنية مباشرة</button>
+        <button type="button" data-qmode="radio" class="qmode-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold">إذاعات مباشرة</button>
+        <button type="button" data-qmode="adhkar" class="qmode-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold">أذكار وسيرة</button>
       </div>
       <div id="surahControls" class="flex flex-col sm:flex-row gap-2">
         <select id="moshafSelect" class="flex-1 h-11 px-3 rounded-2xl bg-[#131d31] border border-slate-700/80 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
@@ -356,7 +394,7 @@
         <div>
           <p class="font-bold text-slate-200 mb-1">نصائح:</p>
           <p>اربط الجوال بالسيارة عبر البلوتوث ثم فعّل <strong class="text-emerald-400">وضع السيارة</strong>: أزرار كبيرة، والشاشة لا تنطفئ، واسحب يميناً أو يساراً للتنقل بين المحطات. نزّل السور التي تسمعها كثيراً بزر السحابة لتعمل دون إنترنت، ويكمل المشغل السورة أو الملف من حيث توقفت.</p>
-          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 2.0</p>
+          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 3.0 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
         </div>
       </div>
     </section>
@@ -395,6 +433,7 @@
 
     <div class="flex-1 flex flex-col items-center justify-center text-center max-w-2xl mx-auto w-full">
       <div id="carSeason" class="car-season mb-4 flex items-end justify-center gap-3"></div>
+      <p id="carIftar" class="hidden text-sm font-bold banner-ink mb-3"></p>
       <p id="carCategory" class="text-sm sm:text-base font-bold text-emerald-400 mb-2">جاهز للتشغيل</p>
       <h2 id="carTitle" class="text-2xl sm:text-4xl font-extrabold text-white leading-snug mb-2 line-clamp-2">لا يوجد صوت يعمل</h2>
       <p id="carSubtitle" class="text-sm sm:text-lg text-slate-300 mb-6 min-h-[1.75rem]">اضغط تشغيل أو اختر إحدى المحطات السريعة بالأسفل</p>
@@ -417,6 +456,11 @@
       </div>
     </div>
 
+    <div class="flex justify-center mb-3">
+      <button data-voice-btn type="button" class="hidden px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold flex items-center gap-2 active:scale-95">
+        <i data-lucide="mic" class="w-5 h-5"></i><span>أمر صوتي</span>
+      </button>
+    </div>
     <div id="carPresetsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-3xl mx-auto w-full"></div>
   </div>
 
@@ -493,9 +537,44 @@
     </div>
   </div>
 
+  <!-- Prayer Settings Modal -->
+  <div id="prayerModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#131d31] border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2"><i data-lucide="clock" class="w-5 h-5 text-emerald-400"></i>مواقيت الصلاة والأذان</h3>
+        <button id="closePrayerModal" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <label for="citySelect" class="block text-xs font-bold text-slate-300 mb-1">المدينة</label>
+      <select id="citySelect" class="w-full h-11 px-3 rounded-xl bg-[#0b1220] border border-slate-700 text-sm text-white mb-2"></select>
+      <button id="gpsBtn" type="button" class="w-full h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 mb-1">استخدم موقعي الحالي</button>
+      <p id="methodInfo" class="text-[11px] text-slate-500 mb-4"></p>
+      <p class="text-xs font-bold text-slate-300 mb-1.5">عند الأذان أثناء التشغيل:</p>
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button type="button" data-onadhan="duck" class="onadhan-opt">خفض الصوت</button>
+        <button type="button" data-onadhan="pause" class="onadhan-opt">إيقاف مؤقت</button>
+        <button type="button" data-onadhan="none" class="onadhan-opt">لا شيء</button>
+      </div>
+      <button id="notifyBtn" type="button" class="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">تفعيل إشعار الأذان</button>
+      <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">يعمل تنبيه الأذان وخفض الصوت والإشعار ما دام التطبيق مفتوحاً أو يشغّل الصوت في الخلفية. إذاعة القرآن الكريم لا يُخفض صوتها لأنها تبث الأذان بنفسها.</p>
+    </div>
+  </div>
+
+  <!-- Adhan Alert -->
+  <div id="adhanAlert" class="hidden fixed top-3 inset-x-3 z-[70] max-w-xl mx-auto rounded-2xl adhan-alert p-3 flex items-center gap-3 shadow-2xl">
+    <i data-lucide="bell-ring" class="w-6 h-6 shrink-0"></i>
+    <p id="adhanText" class="flex-1 text-sm font-extrabold"></p>
+    <button id="adhanRadioBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-black/25 text-[11px] font-bold">الأذان من إذاعة القرآن</button>
+    <button id="adhanCloseBtn" type="button" class="shrink-0 w-8 h-8 rounded-lg bg-black/25 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+
+  <div id="voiceStatus" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[65] px-4 py-2.5 rounded-2xl bg-slate-900 border border-amber-400/50 text-xs sm:text-sm font-bold text-white shadow-2xl max-w-[92vw] text-center"></div>
+
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script src="./app.js"></script>
   <script src="./theme.js"></script>
+  <script src="./assets/adhan.min.js"></script>
+  <script src="./prayer.js"></script>
+  <script src="./voice.js"></script>
 </body>
 </html>

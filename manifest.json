@@ -1,5 +1,5 @@
 {
-  "name": "راديو ومشغل السيارة",
+  "name": "راديو ومشغل السيارة — قرآن وإذاعات مصر",
   "short_name": "راديو السيارة",
   "description": "القرآن الكريم بالسورة وإذاعات مصر والتراث والطرب والكلاسيكيات الأجنبية وملفاتك الصوتية مع الكلمات، بوضع السيارة",
   "lang": "ar",
@@ -7,7 +7,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0b1220",
   "theme_color": "#0b1220",
   "icons": [
@@ -33,5 +33,78 @@
   "categories": [
     "music",
     "entertainment"
+  ],
+  "id": "./",
+  "display_override": [
+    "standalone"
+  ],
+  "shortcuts": [
+    {
+      "name": "إذاعة القرآن الكريم",
+      "short_name": "القرآن الكريم",
+      "url": "./?play=quran-cairo",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "وضع السيارة",
+      "short_name": "السيارة",
+      "url": "./?car=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "أذكار الصباح",
+      "short_name": "الأذكار",
+      "url": "./?play=adh-sabah",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "إذاعة أم كلثوم",
+      "short_name": "أم كلثوم",
+      "url": "./?play=her-omkalthoum",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/screenshots/home.png",
+      "sizes": "400x860",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "الشاشة الرئيسية"
+    },
+    {
+      "src": "./assets/screenshots/ramadan.png",
+      "sizes": "400x860",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ثيم رمضان"
+    },
+    {
+      "src": "./assets/screenshots/car.png",
+      "sizes": "400x860",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "وضع السيارة"
+    }
   ]
 }

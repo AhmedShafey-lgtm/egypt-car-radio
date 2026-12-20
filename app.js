@@ -71,6 +71,13 @@
     S('quran-banna', 'الشيخ محمود علي البنا (مجود)', 'إذاعة قرآنية متواصلة', 'quran', 'https://qurango.net/radio/mahmoud_ali__albanna_mojawwad', 'https://radio.xecod.com/station/albanna'),
     S('quran-afasy', 'الشيخ مشاري العفاسي', 'تلاوات على مدار الساعة', 'quran', 'https://qurango.net/radio/mishary_alafasi'),
     S('quran-tarabulsi', 'الشيخ أحمد خضر الطرابلسي', 'بث قرآني مباشر', 'quran', 'https://backup.qurango.net/radio/ahmad_khader_altarabulsi'),
+    // أذكار وروحانيات
+    S('adh-sabah', 'أذكار الصباح', 'تُتلى بعد الفجر حتى الضحى', 'adhkar', 'https://backup.qurango.net/radio/athkar_sabah', 'https://qurango.net/radio/athkar_sabah'),
+    S('adh-masa', 'أذكار المساء', 'تُتلى بعد العصر حتى العشاء', 'adhkar', 'https://backup.qurango.net/radio/athkar_masa', 'https://qurango.net/radio/athkar_masa'),
+    S('adh-roqiah', 'الرقية الشرعية', 'آيات وأدعية متواصلة', 'adhkar', 'https://backup.qurango.net/radio/roqiah'),
+    S('adh-eid', 'تكبيرات العيد', 'الله أكبر الله أكبر ولله الحمد', 'adhkar', 'https://backup.qurango.net/radio/eid'),
+    S('adh-sira', 'في ظلال السيرة النبوية', 'حلقات متواصلة عن سيرة النبي ﷺ', 'adhkar', 'https://backup.qurango.net/radio/fi_zilal_alsiyra'),
+    S('adh-tabari', 'تفسير القرآن الكريم', 'الخلاصة من تفسير الطبري', 'adhkar', 'https://backup.qurango.net/radio/tabri'),
     // إذاعات مصر
     S('eg-nogoum', 'نجوم إف إم - القاهرة', 'Nogoum FM • 100.6', 'radio', 'https://stream.zeno.fm/z803g250uchvv'),
     S('eg-nogoum-mix', 'نجوم ميكس', 'أغاني مصرية متواصلة', 'radio', 'https://stream.zeno.fm/0ms1g2tgr18uv'),
@@ -347,7 +354,9 @@
     if (tab === 'radio') {
       items = getAllStations().filter(s => s.category === 'radio' || s.id === 'quran-cairo').sort((a, b) => scoreRadio(b) - scoreRadio(a));
     } else if (tab === 'quran') {
-      items = state.quranMode === 'surah' ? surahListFor(state.moshafId) : getAllStations().filter(s => s.category === 'quran');
+      items = state.quranMode === 'surah' ? surahListFor(state.moshafId)
+        : state.quranMode === 'adhkar' ? getAllStations().filter(s => s.category === 'adhkar')
+        : getAllStations().filter(s => s.category === 'quran');
     } else if (tab === 'heritage' || tab === 'classics') {
       items = getAllStations().filter(s => s.category === tab);
     } else if (tab === 'local') {
@@ -478,6 +487,61 @@
     if (isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
   }
 
+  // ---------- صورة لكل محطة/سورة (لشاشة القفل وشاشة السيارة) ----------
+  const artCache = new Map();
+  const CAT_TITLE = { quran: 'القرآن الكريم', adhkar: 'أذكار وروحانيات', radio: 'إذاعات مصر', heritage: 'تراث وطرب', classics: 'كلاسيكيات أجنبية', surah: 'المصحف المرتل', local: 'ملفاتي' };
+  function artworkFor(item) {
+    const cs = getComputedStyle(document.documentElement);
+    const themed = document.body.classList.contains('themed');
+    const acc = (themed && cs.getPropertyValue('--acc').trim()) || '#059669';
+    const acc2 = (themed && cs.getPropertyValue('--acc2').trim()) || '#0f766e';
+    const ink = (themed && cs.getPropertyValue('--ink').trim()) || '#6ee7b7';
+    const key = item.id + acc + acc2;
+    if (artCache.has(key)) return artCache.get(key);
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const g = c.getContext('2d');
+      const grd = g.createLinearGradient(0, 0, 512, 512); grd.addColorStop(0, acc); grd.addColorStop(1, '#0b1220');
+      g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+      // نجمة ثمانية زخرفية
+      g.save(); g.translate(256, 230); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 10;
+      for (let r = 0; r < 2; r++) { g.save(); g.rotate(r * Math.PI / 4); g.strokeRect(-150, -150, 300, 300); g.restore(); }
+      g.beginPath(); g.arc(0, 0, 70, 0, Math.PI * 2); g.stroke(); g.restore();
+      // شريط خيامية سفلي
+      const cols = ['#b91c1c', '#1d4ed8', '#15803d', '#fbbf24'];
+      for (let i = 0; i < 16; i++) { g.fillStyle = cols[i % 4]; g.beginPath(); g.moveTo(i * 32, 512); g.lineTo(i * 32 + 16, 486); g.lineTo(i * 32 + 32, 512); g.fill(); }
+      g.fillStyle = acc2; g.fillRect(0, 478, 512, 8);
+      // النص
+      g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#fff';
+      const name = item.name.replace(/^سورة\s+/, '');
+      const isSurah = item.kind === 'surah';
+      let size = isSurah ? 104 : 64;
+      g.font = `800 ${size}px Cairo, sans-serif`;
+      const words = name.split(' '); const lines = []; let line = '';
+      words.forEach(w => { const test = line ? line + ' ' + w : w; if (g.measureText(test).width > 430 && line) { lines.push(line); line = w; } else line = test; });
+      lines.push(line);
+      while (lines.length > 3 || lines.some(l => g.measureText(l).width > 460)) { size -= 6; g.font = `800 ${size}px Cairo, sans-serif`; if (size < 30) break; }
+      const shown = lines.slice(0, 3);
+      const startY = 236 - (shown.length - 1) * size * 0.6;
+      if (isSurah) { g.font = '700 40px Cairo, sans-serif'; g.fillStyle = ink; g.fillText('سورة', 256, startY - size * 0.95); g.fillStyle = '#fff'; g.font = `800 ${size}px Cairo, sans-serif`; }
+      shown.forEach((l, i) => g.fillText(l, 256, startY + i * size * 1.2 + size * 0.35));
+      g.font = '700 30px Cairo, sans-serif'; g.fillStyle = ink;
+      g.fillText(CAT_TITLE[item.kind === 'surah' ? 'surah' : item.kind === 'local' ? 'local' : item.category] || 'راديو السيارة', 256, 440);
+      const url = c.toDataURL('image/png');
+      artCache.set(key, url);
+      return url;
+    } catch (e) { return './icon-512.png'; }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.load('800 64px Cairo').then(() => { artCache.clear(); updateDiscArt(); }).catch(() => {});
+  function updateDiscArt() {
+    const disc = $('discArt');
+    const it = state.currentItem;
+    if (!disc) return;
+    if (!it) { if (disc.dataset.art !== 'none') { disc.dataset.art = 'none'; disc.innerHTML = '<i id="discIcon" data-lucide="radio" class="w-11 h-11 text-emerald-400"></i>'; refreshIcons(); } return; }
+    const url = artworkFor(it);
+    if (disc.dataset.art !== url) { disc.dataset.art = url; disc.innerHTML = `<img src="${url}" alt="">`; }
+  }
+
   function updateMediaSession() {
     if (!('mediaSession' in navigator) || !state.currentItem) return;
     const it = state.currentItem;
@@ -486,7 +550,7 @@
         title: it.name,
         artist: it.isLive ? 'بث مباشر' : (it.subtitle || 'ملف صوتي'),
         album: 'راديو ومشغل السيارة',
-        artwork: [{ src: './icon-512.png', sizes: '512x512', type: 'image/png' }, { src: './icon-192.png', sizes: '192x192', type: 'image/png' }],
+        artwork: [{ src: artworkFor(it), sizes: '512x512', type: 'image/png' }],
       });
       navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
       navigator.mediaSession.setActionHandler('pause', () => audio.pause());
@@ -776,11 +840,11 @@
   }
 
   // ---------- UI ----------
-  const CATEGORY_LABEL = { quran: 'إذاعة القرآن الكريم • مباشر', radio: 'إذاعة مباشرة', heritage: 'تراث وطرب • مباشر', classics: 'كلاسيكيات أجنبية • مباشر' };
+  const CATEGORY_LABEL = { adhkar: 'أذكار وروحانيات • مباشر', quran: 'إذاعة القرآن الكريم • مباشر', radio: 'إذاعة مباشرة', heritage: 'تراث وطرب • مباشر', classics: 'كلاسيكيات أجنبية • مباشر' };
   function updatePlayerUI() {
     const item = state.currentItem;
     const iconName = !item ? 'radio' : item.kind === 'surah' ? 'book-open' : item.isLive ? 'radio' : 'music';
-    setIcon('discIcon', iconName);
+    updateDiscArt();
     setIcon('miniIcon', iconName);
 
     if (!item) {
@@ -891,7 +955,7 @@
       const dl = isSurah && downloading.has(item.id);
       const color = cur ? 'bg-emerald-500 text-white'
         : isSurah ? 'bg-teal-900/60 text-teal-300'
-        : item.category === 'quran' ? 'bg-teal-900/60 text-teal-300'
+        : item.category === 'quran' || item.category === 'adhkar' ? 'bg-teal-900/60 text-teal-300'
         : item.category === 'heritage' ? 'bg-amber-900/40 text-amber-300'
         : item.category === 'classics' ? 'bg-indigo-900/50 text-indigo-300'
         : item.kind === 'local' ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800 text-emerald-400';
@@ -1154,6 +1218,21 @@
 
   // واجهة يستخدمها ملف الثيمات (متابعة ختمة رمضان)
   window.CarApp = {
+    surahNames: SURAH_NAMES,
+    current: () => state.currentItem,
+    allItems: () => [...getAllStations(), ...state.localTracks],
+    next: () => playRelative(1),
+    prev: () => playRelative(-1),
+    pause: () => audio.pause(),
+    resume() { if (state.currentItem && audio.paused) togglePlayPause(); else if (!state.currentItem) togglePlayPause(); },
+    playById(id) {
+      const it = findItemById(id);
+      if (!it) return false;
+      const list = it.kind === 'local' ? state.localTracks : getAllStations().filter(s => s.category === it.category);
+      playItem(it, list.length ? list : [it]);
+      return true;
+    },
+    refreshArt() { updateDiscArt(); updateMediaSession(); },
     playSurah(n) {
       state.activeTab = 'quran'; state.quranMode = 'surah';
       safeSet('car_audio_tab', 'quran'); safeSet('car_audio_qmode', 'surah');
@@ -1172,6 +1251,21 @@
   updateNetworkBadge();
   Promise.all([loadPersistedTracks(), loadOfflineIndex()]).then(() => { renderTabs(); renderQuickPresets(); renderList(); });
   loadEgyptStations(false);
+
+  // اختصارات الشاشة الرئيسية: ?play=quran-cairo أو ?car=1
+  (function handleShortcuts() {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('play');
+    if (q.get('car') === '1') $('carModeToggleBtn').click();
+    if (id) {
+      const it = findItemById(id);
+      if (it) {
+        state.currentItem = it; state.currentQueue = getAllStations().filter(s => s.category === it.category); state.currentIndex = state.currentQueue.findIndex(x => x.id === it.id);
+        updatePlayerUI();
+        startSource(resolveSrc(it));
+      }
+    }
+  })();
 
   // ---------- PWA: service worker + install ----------
   if ('serviceWorker' in navigator) {
