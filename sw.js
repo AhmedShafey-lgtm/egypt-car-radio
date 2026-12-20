@@ -1,20 +1,20 @@
-const CACHE_NAME = 'egypt-car-radio-v5';
+const CACHE_NAME = 'egypt-car-radio-v6';
 const APP_SHELL = [
   './',
   './index.html',
-  './app.js',
-  './theme.js',
-  './prayer.js',
-  './voice.js',
-  './assets/adhan.min.js',
+  './app.js?v=3.1',
+  './theme.js?v=3.1',
+  './prayer.js?v=3.1',
+  './voice.js?v=3.1',
+  './assets/adhan.min.js?v=3.1',
   './privacy.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './assets/app.css',
-  './assets/fonts.css',
-  './assets/lucide.min.js',
+  './assets/app.css?v=3.1',
+  './assets/fonts.css?v=3.1',
+  './assets/lucide.min.js?v=3.1',
   './assets/fonts/cairo-arabic-400-normal.woff2',
   './assets/fonts/cairo-arabic-600-normal.woff2',
   './assets/fonts/cairo-arabic-700-normal.woff2',
@@ -27,7 +27,7 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' })))).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache first
+  // Static assets: cache first (الملفات تحمل رقم إصدار ?v= فتتجدد مع كل تحديث)
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

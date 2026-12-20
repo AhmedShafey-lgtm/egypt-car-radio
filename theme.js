@@ -274,11 +274,11 @@
   function decorFor(th) {
     switch (th.decor) {
       case 'lanterns': {
-        const w = window.innerWidth < 640 ? [34, 46, 30] : [46, 62, 40];
+        const w = window.innerWidth < 640 ? [30, 42, 26] : [44, 60, 38];
         return `<div class="lantern-row">${fanous(['#b91c1c', '#facc15', '#15803d'], w[0], 0)}${fanous(['#1d4ed8', '#fb923c', '#b91c1c'], w[1], .6)}${fanous(['#15803d', '#fde047', '#1d4ed8'], w[2], 1.2)}</div>`;
       }
       case 'lantern1': return `<div class="lantern-row">${fanous(['#0f766e', '#facc15', '#b91c1c'], 58, 0)}</div>`;
-      case 'crescent': return `<div class="decor-box">${crescent(th.ink, 84)}</div>`;
+      case 'crescent': return `<div class="decor-box">${crescent(th.ink, 72)}</div>`;
       case 'felucca': return `<div class="decor-box">${felucca(th.ink)}</div>`;
       case 'doll': return `<div class="decor-box">${mawlidDoll()}</div>`;
       case 'kahk': return `<div class="decor-box">${kahk()}</div>`;
