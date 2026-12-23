@@ -14,9 +14,9 @@
   <meta name="description" content="راديو ومشغل للسيارة: القرآن الكريم بالسورة، إذاعات مصر، التراث والطرب، ذاكرة ماسبيرو، الكلاسيكيات الأجنبية وملفاتك الصوتية." />
   <title>راديو ومشغل السيارة | القرآن الكريم وإذاعات مصر والتراث</title>
   <!-- كل الموارد محلية: لا تحميل من مواقع خارجية، ويعمل التطبيق بعد تثبيته دون اتصال -->
-  <link rel="stylesheet" href="./assets/fonts.css?v=4.0" />
-  <link rel="stylesheet" href="./assets/app.css?v=4.0" />
-  <script src="./assets/icons.js?v=4.0"></script>
+  <link rel="stylesheet" href="./assets/fonts.css?v=4.1" />
+  <link rel="stylesheet" href="./assets/app.css?v=4.1" />
+  <script src="./assets/icons.js?v=4.1"></script>
   <style>
     html, body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
@@ -134,6 +134,50 @@
     body.car-video #carModeOverlay #carCategory, body.car-video #carModeOverlay #carTitle, body.car-video #carModeOverlay #carSubtitle, body.car-video #carModeOverlay #carSeason, body.car-video #carModeOverlay #carIftar { display: none; }
     body.car-video #carModeOverlay > .flex-1 { justify-content: flex-end; }
     @media (prefers-reduced-motion: reduce) { .fanous { animation: none; } }
+    /* ===== وضع التلفزيون ===== */
+    #tvShell { position: fixed; inset: 0; z-index: 57; background: #000; --tv-side: clamp(230px, 27vw, 420px); --tv-bar: 92px; }
+    #tvBar { position: absolute; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: linear-gradient(180deg, #0b1220, #070b14); border-top: 1px solid #1e293b; }
+    #tvSide { position: absolute; display: flex; flex-direction: column; background: #0b1220; }
+    #tvList { flex: 1; overflow-y: auto; padding: 8px; overscroll-behavior: contain; }
+    .tv-btn { width: 60px; height: 60px; border-radius: 18px; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .1s; }
+    .tv-btn:active { transform: scale(.94); } .tv-btn:disabled { opacity: .35; }
+    .tv-btn.primary { width: 72px; height: 72px; border-radius: 22px; background: linear-gradient(135deg, var(--acc, #10b981), var(--acc2, #0d9488)); }
+    .tv-btn svg { width: 28px; height: 28px; } .tv-btn.primary svg { width: 34px; height: 34px; }
+    .tv-ep { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px; border-radius: 14px; text-align: right; border: 2px solid transparent; color: #e2e8f0; }
+    .tv-ep:hover, .tv-ep:focus-visible { background: #131d31; }
+    .tv-ep.active { background: color-mix(in srgb, var(--acc, #10b981) 24%, #0f172a); border-color: var(--acc, #10b981); color: #fff; }
+    .tv-thumb { position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1e293b; flex-shrink: 0; }
+    .tv-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .tv-num { position: absolute; bottom: 3px; left: 3px; min-width: 24px; padding: 1px 6px; border-radius: 8px; background: rgb(0 0 0 / .78); color: #fcd34d; font-size: 12px; font-weight: 800; text-align: center; }
+    .tv-ep-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .tv-ep-title { font-size: 15px; font-weight: 700; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .tv-ep-sub { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-count { width: 54px; height: 54px; border-radius: 14px; background: rgb(120 53 15 / .45); color: #fcd34d; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; }
+    .tv-count b { font-size: 16px; font-weight: 800; } .tv-count i { font-style: normal; font-size: 9px; font-weight: 700; margin-top: 3px; opacity: .85; }
+    .tv-group { font-size: 13px; font-weight: 800; color: var(--ink, #6ee7b7); padding: 12px 8px 4px; }
+    body.tv-mode #videoDock { position: fixed; z-index: 58; margin: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+    body.tv-mode #videoDock > div:last-child { display: none; }
+    body.tv-mode.tv-empty #videoDock { display: none; }
+    /* أفقي (التلفزيون): الفيديو يمين، القائمة يسار، الأزرار أسفل الفيديو */
+    @media (min-aspect-ratio: 1/1) {
+      #tvSide { top: 0; bottom: 0; left: 0; width: var(--tv-side); border-right: 1px solid #1e293b; }
+      #tvBar { bottom: 0; right: 0; left: var(--tv-side); height: var(--tv-bar); }
+      body.tv-mode #videoDock { --tvw: min(calc(100vw - var(--tv-side)), calc((100vh - var(--tv-bar)) * 16 / 9)); width: var(--tvw); top: calc((100vh - var(--tv-bar) - var(--tvw) * 9 / 16) / 2); right: calc((100vw - var(--tv-side) - var(--tvw)) / 2); left: auto; }
+      body.tv-mode { --tv-side: clamp(230px, 27vw, 420px); --tv-bar: 92px; }
+      body.tv-mode.tv-empty #tvSide { width: 100vw; border: 0; bottom: var(--tv-bar); }
+      body.tv-mode.tv-empty #tvBar { left: 0; }
+      body.tv-mode.tv-empty #tvList { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px; align-content: start; }
+      body.tv-mode.tv-empty .tv-group { grid-column: 1 / -1; }
+    }
+    /* رأسي: الفيديو أعلى، ثم الأزرار، ثم القائمة */
+    @media (max-aspect-ratio: 1/1) {
+      body.tv-mode #videoDock { top: 0; right: 0; left: 0; width: 100vw; }
+      #tvBar { top: 56.25vw; left: 0; right: 0; height: var(--tv-bar); }
+      #tvSide { top: calc(56.25vw + var(--tv-bar)); bottom: 0; left: 0; right: 0; }
+      body.tv-mode.tv-empty #tvBar { top: 0; } body.tv-mode.tv-empty #tvSide { top: var(--tv-bar); }
+      #tvBar .tv-meta { display: none; } #tvBar { justify-content: center; }
+    }
+    @media (max-height: 420px) { #tvShell, body.tv-mode { --tv-bar: 76px; } .tv-btn { width: 52px; height: 52px; } .tv-btn.primary { width: 60px; height: 60px; } .tv-thumb { width: 92px; } .tv-ep-title { font-size: 13px; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0b1220] text-slate-100 selection:bg-emerald-500/30">
@@ -177,6 +221,7 @@
       </div>
 
       <div id="appMenu" role="menu" aria-label="قائمة التطبيق" class="hidden absolute top-[60px] left-3 sm:left-4 z-40 w-64 p-1.5 rounded-2xl bg-[#131d31] border border-slate-700 shadow-2xl">
+        <button id="tvMenuBtn" type="button" role="menuitem" class="menu-item"><i data-lucide="tv" class="text-sky-300"></i><span>وضع التلفزيون (للعرض على الشاشة)</span></button>
         <button id="themeBtn" type="button" role="menuitem" class="menu-item"><i data-lucide="palette" class="text-amber-300"></i><span>الثيمات والتاريخ الهجري</span></button>
         <button id="prayerMenuBtn" type="button" role="menuitem" class="menu-item"><i data-lucide="clock" class="text-emerald-400"></i><span>مواقيت الصلاة والأذان</span></button>
         <button id="sleepTimerBtn" type="button" role="menuitem" class="menu-item"><i data-lucide="moon" class="text-amber-400"></i><span class="flex-1">مؤقت النوم</span><span id="sleepTimerLabel" class="text-[11px] text-slate-400 tabular-nums"></span></button>
@@ -254,7 +299,10 @@
       <div class="video-frame"><div id="ytHost"><div id="ytPlayer"></div></div></div>
       <div class="flex items-center justify-between gap-2 px-3 py-2 bg-[#0f172a]">
         <span id="videoNow" class="text-[11px] text-slate-300 truncate"></span>
-        <button id="videoCloseBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">إغلاق</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="tvDockBtn" type="button" title="وضع التلفزيون للعرض على الشاشة الكبيرة" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white flex items-center gap-1"><i data-lucide="tv" class="w-3.5 h-3.5"></i><span>وضع التلفزيون</span></button>
+          <button id="videoCloseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">إغلاق</button>
+        </div>
       </div>
     </section>
 
@@ -459,7 +507,7 @@
         <div>
           <p class="font-bold text-slate-200 mb-1">نصائح:</p>
           <p>اربط الجوال بالسيارة عبر البلوتوث ثم فعّل <strong class="text-emerald-400">وضع السيارة</strong>: أزرار كبيرة، والشاشة لا تنطفئ، واسحب يميناً أو يساراً للتنقل بين المحطات. نزّل السور التي تسمعها كثيراً بزر السحابة لتعمل دون إنترنت، ويكمل المشغل السورة أو الملف من حيث توقفت.</p>
-          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 4.0 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
+          <p class="mt-1.5 text-[10px] text-slate-500">الإصدار 4.1 • <a href="./privacy.html" class="underline">سياسة الخصوصية</a></p>
         </div>
       </div>
     </section>
@@ -636,6 +684,29 @@
 
   <div id="toast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 border border-emerald-500/40 text-xs sm:text-sm font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
+  <!-- وضع التلفزيون -->
+  <div id="tvShell" role="dialog" aria-modal="true" aria-label="وضع التلفزيون" class="hidden">
+    <aside id="tvSide">
+      <div class="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
+        <h2 id="tvListTitle" class="text-sm font-extrabold text-white truncate">الحلقات</h2>
+        <button id="tvViewBtn" type="button" class="shrink-0 px-3 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100">كل البرامج</button>
+      </div>
+      <div id="tvList" class="no-scrollbar"></div>
+    </aside>
+    <div id="tvBar">
+      <button id="tvExit" type="button" class="shrink-0 px-4 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white flex items-center gap-1.5"><i data-lucide="x" class="w-5 h-5"></i><span>خروج</span></button>
+      <div class="tv-meta flex-1 min-w-0">
+        <p id="tvTitle" class="text-lg font-extrabold text-white truncate"></p>
+        <p id="tvSub" class="text-sm text-slate-300 truncate"></p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="tvPrev" type="button" class="tv-btn" aria-label="الحلقة السابقة"><i data-lucide="skip-forward"></i></button>
+        <button id="tvPlay" type="button" class="tv-btn primary" aria-label="تشغيل"><i id="tvPlayIcon" data-lucide="play" class="fill-current"></i></button>
+        <button id="tvNext" type="button" class="tv-btn" aria-label="الحلقة التالية"><i data-lucide="skip-back"></i></button>
+      </div>
+    </div>
+  </div>
+
   <!-- الجولة التعريفية (أول تشغيل) -->
   <div id="onboardModal" role="dialog" aria-modal="true" aria-label="مرحباً بك" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-3xl sm:rounded-3xl bg-[#131d31] border border-slate-700 shadow-2xl">
@@ -649,13 +720,14 @@
     </div>
   </div>
 
-  <script src="./maspero-data.js?v=4.0"></script>
-  <script src="./maspero.js?v=4.0"></script>
-  <script src="./app.js?v=4.0"></script>
-  <script src="./theme.js?v=4.0"></script>
-  <script src="./assets/adhan.min.js?v=4.0"></script>
-  <script src="./prayer.js?v=4.0"></script>
-  <script src="./voice.js?v=4.0"></script>
-  <script src="./home.js?v=4.0"></script>
+  <script src="./maspero-data.js?v=4.1"></script>
+  <script src="./maspero.js?v=4.1"></script>
+  <script src="./app.js?v=4.1"></script>
+  <script src="./theme.js?v=4.1"></script>
+  <script src="./assets/adhan.min.js?v=4.1"></script>
+  <script src="./prayer.js?v=4.1"></script>
+  <script src="./voice.js?v=4.1"></script>
+  <script src="./home.js?v=4.1"></script>
+  <script src="./tv.js?v=4.1"></script>
 </body>
 </html>

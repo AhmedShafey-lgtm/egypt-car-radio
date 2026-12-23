@@ -13,7 +13,7 @@
   // ---------- Catalog ----------
   const ZAMAN = window.MASPERO_ZAMAN || [];
   const CATS = [
-    ['alf', 'ألف ليلة وليلة'], ['drama', 'مسلسلات إذاعية'], ['saa', 'ساعة لقلبك'], ['programs', 'برامج إذاعية'],
+    ['alf', 'ألف ليلة وليلة'], ['sahrat', 'سهرات درامية'], ['drama', 'مسلسلات إذاعية'], ['saa', 'ساعة لقلبك'], ['programs', 'برامج إذاعية'],
     ['fawazir', 'فوازير ومسحراتي'], ['ramadan', 'رمضانيات'], ['deen', 'ديني'], ['stars', 'سهرات ونجوم'],
     ['music', 'غنائي وأطفال'], ['tv', 'تلفزيون زمان'],
   ];
@@ -50,10 +50,11 @@
     return fa - fb;
   });
   // قوائم مختارة من قناة "ماسبيرو زمان" الرسمية (بترتيبها المختار في ملف البيانات)
-  ZAMAN.forEach(([pid, name, sub, count, c]) => {
+  ZAMAN.forEach(([pid, name, sub, count, c, src]) => {
+    const source = src || 'ماسبيرو زمان';
     ITEMS.push({
-      id: 'yt-' + pid, pid, kind: 'video', isLive: false, category: 'maspero', mcat: c, count, source: 'ماسبيرو زمان',
-      name, subtitle: [sub, epWord(count), 'ماسبيرو زمان'].filter(Boolean).join(' • '), featured: -1,
+      id: 'yt-' + pid, pid, kind: 'video', isLive: false, category: 'maspero', mcat: c, count, source,
+      name, subtitle: [sub, epWord(count), source].filter(Boolean).join(' • '), featured: -1,
     });
   });
   const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
@@ -79,6 +80,7 @@
   }
   function notify(playing, loading) {
     if (window.CarApp && window.CarApp._videoState) window.CarApp._videoState({ playing, loading, episode: playing ? episodeTitle() : '' });
+    try { document.dispatchEvent(new CustomEvent('maspero:state', { detail: { playing, loading } })); } catch (e) { /* ignore */ }
   }
   function episodeTitle() {
     try { const d = player && player.getVideoData && player.getVideoData(); return d && d.title ? d.title : ''; } catch (e) { return ''; }
@@ -199,6 +201,12 @@
     recent() { const p = progress(); return ITEMS.filter(x => p[x.pid] && (p[x.pid].i || p[x.pid].t > 30)).sort((a, b) => (p[b.pid].at || 0) - (p[a.pid].at || 0)); },
     openCat(k) { if (CATS.some(c => c[0] === k)) { mcat = k; store.set('car_maspero_cat', mcat); renderChips(); } },
     cat: () => mcat,
+    // لوضع التلفزيون: قائمة حلقات القائمة الحالية (معرّفات الفيديو كما يعيدها مشغّل YouTube) والتنقل بينها
+    playlist() { try { return (player && player.getPlaylist && player.getPlaylist()) || []; } catch (e) { return []; } },
+    index() { try { return player && player.getPlaylistIndex ? player.getPlaylistIndex() : -1; } catch (e) { return -1; } },
+    playAt(i) { try { player.playVideoAt(i); } catch (e) { /* ignore */ } },
+    episodeTitle,
+    cats: () => CATS,
     renderChips, renderContinue,
   };
 
