@@ -366,6 +366,7 @@
   // ---------- Public API ----------
   window.HijriTheme = {
     apply,
+    today: () => contextNow().h,   // التاريخ الهجري الحالي (يعمل حتى مع الثيم الكلاسيكي)
     current: () => current,
     surahDone(n) {
       const h = hijri(new Date());

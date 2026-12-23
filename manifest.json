@@ -1,7 +1,7 @@
 {
   "name": "راديو ومشغل السيارة — قرآن وإذاعات مصر",
   "short_name": "راديو السيارة",
-  "description": "القرآن الكريم بالسورة وإذاعات مصر والتراث والطرب والكلاسيكيات الأجنبية وملفاتك الصوتية مع الكلمات، بوضع السيارة",
+  "description": "القرآن الكريم بالسورة وإذاعات مصر والتراث والطرب وذاكرة ماسبيرو والكلاسيكيات الأجنبية وملفاتك الصوتية مع الكلمات، بوضع السيارة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -24,7 +24,13 @@
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -76,6 +82,17 @@
       "name": "إذاعة أم كلثوم",
       "short_name": "أم كلثوم",
       "url": "./?play=her-omkalthoum",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ألف ليلة وليلة الإذاعية",
+      "short_name": "ألف ليلة",
+      "url": "./?play=yt-PLU-ZPntr7KxZkvwQOXiAunsd5dIZVgYsd",
       "icons": [
         {
           "src": "./icon-192.png",

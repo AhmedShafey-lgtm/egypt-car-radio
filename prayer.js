@@ -87,7 +87,7 @@
     for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) if (today[k].getTime() > now) return { key: k, at: today[k] };
     return { key: 'fajr', at: tomorrow.fajr };
   }
-  const isRamadan = () => !!(window.HijriTheme && window.HijriTheme.current() && window.HijriTheme.current().ctx.h.m === 9);
+  const isRamadan = () => !!(window.HijriTheme && window.HijriTheme.today && window.HijriTheme.today().m === 9);
 
   // ---------- Render ----------
   function render() {
@@ -237,6 +237,19 @@
   }
 
   window.PrayerTimesApp = {
+    cities: () => CITIES.map(c => ({ key: c.key, name: c.name, egypt: c.tz === EG })),
+    city: () => settings().city,
+    setCity(key) { if (key !== 'gps' && !CITIES.some(c => c.key === key)) return; const s = settings(); s.city = key; save(s); lastDayKey = ''; render(); },
+    useGps(done) {
+      if (!navigator.geolocation) { if (done) done(false); return; }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const s = settings();
+        s.gps = { lat: +pos.coords.latitude.toFixed(3), lng: +pos.coords.longitude.toFixed(3) };
+        s.city = 'gps'; save(s); lastDayKey = ''; render();
+        if (done) done(true);
+      }, () => { if (done) done(false); }, { timeout: 15000, maximumAge: 3600e3 });
+    },
+    openSettings: () => { renderSettings(); $('prayerModal').classList.remove('hidden'); },
     next() { compute(); const n = nextPrayer(); return { name: NAMES[n.key], time: fmtTime(n.at, p.tz), until: untilText(n.at - Date.now()), city: p.name }; },
     refresh: () => render(),
     _testAdhan: (k) => { compute(); onAdhan(k); },

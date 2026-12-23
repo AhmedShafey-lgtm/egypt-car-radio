@@ -1,4 +1,4 @@
-/* ذاكرة ماسبيرو — تشغيل قوائم الإذاعة المصرية الرسمية داخل التطبيق عبر مشغّل YouTube المضمّن
+/* ذاكرة ماسبيرو — تشغيل قوائم الإذاعة المصرية وماسبيرو زمان الرسمية داخل التطبيق عبر مشغّل YouTube المضمّن
  * (لا يُفتح أي متصفح خارجي). شروط YouTube: يعمل والشاشة مفتوحة فقط. */
 (function () {
   'use strict';
@@ -11,13 +11,14 @@
   const AR = n => Number(n).toLocaleString('ar-EG', { useGrouping: false });
 
   // ---------- Catalog ----------
+  const ZAMAN = window.MASPERO_ZAMAN || [];
   const CATS = [
     ['alf', 'ألف ليلة وليلة'], ['drama', 'مسلسلات إذاعية'], ['saa', 'ساعة لقلبك'], ['programs', 'برامج إذاعية'],
-    ['ramadan', 'رمضانيات'], ['deen', 'ديني'], ['music', 'غنائي وأطفال'], ['tv', 'تلفزيون زمان'],
+    ['fawazir', 'فوازير ومسحراتي'], ['ramadan', 'رمضانيات'], ['deen', 'ديني'], ['stars', 'سهرات ونجوم'],
+    ['music', 'غنائي وأطفال'], ['tv', 'تلفزيون زمان'],
   ];
   function catOf(t) {
     if (/^ألف ليلة|^ليالي ألف ليلة/.test(t)) return 'alf';
-    if (/حكاوي القهاوي/.test(t)) return 'tv';
     if (/ساعة لقلبك/.test(t)) return 'saa';
     if (/رمضان|صائم|الفطار|تسابيح|الرمضانية/.test(t)) return 'ramadan';
     if (/الصالحين|الخُلق العظيم|أحسن القصص|نزل فيهم قرآن|أولياء الله|فقهاء الإسلام|حياة الرسول|الذاكرين|أبواب السماء|سلطان العلماء|راويات الأحاديث|لماذا أسلم|عدالة السماء|ينابيع الخير/.test(t)) return 'deen';
@@ -33,14 +34,14 @@
     name = name.replace(/^المسلسل الإذاعي\s*/, '').replace(/[״"]/g, '').replace(/^ألف ليلة وليلة\s*(\.\.|:)\s*/, '').trim();
     return { name, sub };
   }
+  const epWord = n => (n === 1 ? 'حلقة واحدة' : n === 2 ? 'حلقتان' : n <= 10 ? `${AR(n)} حلقات` : `${AR(n)} حلقة`);
   const ITEMS = DATA.filter(([, t]) => !/^(Shorts|بدون عنوان)$/.test(t)).map(([pid, title, count]) => {
     const c = catOf(title);
     const { name, sub } = clean(title);
-    const kindLabel = c === 'tv' ? 'ماسبيرو زمان' : 'الإذاعة المصرية';
     return {
-      id: 'yt-' + pid, pid, kind: 'video', isLive: false, category: 'maspero', mcat: c, count,
+      id: 'yt-' + pid, pid, kind: 'video', isLive: false, category: 'maspero', mcat: c, count, source: 'الإذاعة المصرية',
       name: c === 'alf' && name === 'ألف ليلة وليلة الإذاعية كاملة' ? 'ألف ليلة وليلة — الحلقات كاملة' : name,
-      subtitle: [sub, `${AR(count)} ${count === 1 ? 'حلقة' : 'حلقة'}`, kindLabel].filter(Boolean).join(' • '),
+      subtitle: [sub, epWord(count), 'الإذاعة المصرية'].filter(Boolean).join(' • '),
       featured: FEATURED.indexOf(title),
     };
   });
@@ -48,12 +49,21 @@
     const fa = a.featured < 0 ? 999 : a.featured, fb = b.featured < 0 ? 999 : b.featured;
     return fa - fb;
   });
+  // قوائم مختارة من قناة "ماسبيرو زمان" الرسمية (بترتيبها المختار في ملف البيانات)
+  ZAMAN.forEach(([pid, name, sub, count, c]) => {
+    ITEMS.push({
+      id: 'yt-' + pid, pid, kind: 'video', isLive: false, category: 'maspero', mcat: c, count, source: 'ماسبيرو زمان',
+      name, subtitle: [sub, epWord(count), 'ماسبيرو زمان'].filter(Boolean).join(' • '), featured: -1,
+    });
+  });
+  const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
 
   let mcat = store.get('car_maspero_cat', 'alf');
+  if (!CATS.some(c => c[0] === mcat)) mcat = 'alf';
   const list = () => ITEMS.filter(x => x.mcat === mcat);
 
   // ---------- YouTube IFrame player ----------
-  let apiReady = null, player = null, current = null, saveTimer = null;
+  let apiReady = null, player = null, current = null, saveTimer = null, errStreak = 0;
   const progress = () => store.get('car_maspero_progress', {});
   function loadApi() {
     if (apiReady) return apiReady;
@@ -78,11 +88,13 @@
     try {
       const p = progress();
       p[current.pid] = { i: player.getPlaylistIndex(), t: Math.floor(player.getCurrentTime() || 0), at: Date.now() };
+      const keys = Object.keys(p);
+      if (keys.length > 120) keys.sort((a, b) => (p[a].at || 0) - (p[b].at || 0)).slice(0, keys.length - 120).forEach(k => delete p[k]);
       store.set('car_maspero_progress', p);
     } catch (e) { /* ignore */ }
   }
   async function play(item) {
-    current = item;
+    current = item; errStreak = 0;
     $('videoDock').classList.remove('hidden');
     $('videoNow').textContent = `${item.name} • جاري التحميل...`;
     document.body.classList.add('video-on');
@@ -104,6 +116,7 @@
           onStateChange: (e) => {
             const S = YT.PlayerState;
             if (e.data === S.PLAYING) {
+              errStreak = 0;
               $('videoNow').textContent = episodeTitle() || current.name;
               notify(true, false);
               clearInterval(saveTimer); saveTimer = setInterval(saveProgress, 10000);
@@ -113,7 +126,13 @@
               notify(false, true);
             }
           },
-          onError: () => { $('videoNow').textContent = 'تعذر تشغيل هذه الحلقة، جرّب التالية'; notify(false, false); },
+          onError: () => {
+            // حلقة غير متاحة: ننتقل تلقائياً للتالية (حتى 3 محاولات متتالية) كي لا ينشغل السائق بالشاشة
+            errStreak++;
+            notify(false, false);
+            if (errStreak <= 3) { $('videoNow').textContent = 'حلقة غير متاحة — الانتقال للتالية...'; setTimeout(() => { try { player.nextVideo(); } catch (e) { /* ignore */ } }, 1500); }
+            else $('videoNow').textContent = 'تعذر تشغيل هذا البرنامج الآن، جرّب برنامجاً آخر';
+          },
         },
       });
     }
@@ -154,18 +173,39 @@
     }));
   }
 
+  function renderContinue() {
+    const box = $('masperoContinue'), row = $('masperoContinueRow');
+    if (!box || !row) return;
+    const p = progress();
+    const rec = ITEMS.filter(x => p[x.pid] && (p[x.pid].i || p[x.pid].t > 30)).sort((a, b) => (p[b.pid].at || 0) - (p[a.pid].at || 0)).slice(0, 8);
+    box.classList.toggle('hidden', rec.length === 0);
+    row.innerHTML = rec.map(x => `<button type="button" data-mcont="${x.id}" class="h-card" aria-label="متابعة ${x.name.replace(/"/g, '')}">
+        <span class="h-ico"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-xs font-bold text-white truncate">${x.name}</span>
+        <span class="block text-[11px] text-slate-400 truncate">الحلقة ${AR((p[x.pid].i || 0) + 1)} من ${AR(x.count)}</span></span>
+        <span class="h-bar" style="width:${Math.min(100, Math.round(((p[x.pid].i || 0) + 1) / Math.max(1, x.count) * 100))}%"></span></button>`).join('');
+    row.querySelectorAll('[data-mcont]').forEach(b => b.addEventListener('click', () => { if (window.CarApp) window.CarApp.playById(b.getAttribute('data-mcont')); }));
+    if (window.lucide) lucide.createIcons();
+  }
+
   window.Maspero = {
     items: () => ITEMS,
     list,
-    itemById: id => ITEMS.find(x => x.id === id) || null,
+    itemById: id => BY_ID.get(id) || null,
     play, stop, toggle, pause, next, prev, seekBy, isPlaying, syncCarClass,
     current: () => current,
-    progressText(item) { const p = progress()[item.pid]; return p && p.i ? `وصلت للحلقة ${AR(p.i + 1)}` : ''; },
-    renderChips,
+    progressText(item) { const p = progress()[item.pid]; return p && (p.i || p.t > 30) ? `وصلت للحلقة ${AR(p.i + 1)}` : ''; },
+    progressOf(item) { const p = progress()[item.pid]; return p && (p.i || p.t > 30) ? { index: p.i || 0, at: p.at || 0, pct: Math.min(100, Math.round(((p.i || 0) + 1) / Math.max(1, item.count) * 100)) } : null; },
+    recent() { const p = progress(); return ITEMS.filter(x => p[x.pid] && (p[x.pid].i || p[x.pid].t > 30)).sort((a, b) => (p[b.pid].at || 0) - (p[a.pid].at || 0)); },
+    openCat(k) { if (CATS.some(c => c[0] === k)) { mcat = k; store.set('car_maspero_cat', mcat); renderChips(); } },
+    cat: () => mcat,
+    renderChips, renderContinue,
   };
 
   function init() {
     renderChips();
+    renderContinue();
+    document.addEventListener('carapp:change', renderContinue);
     $('videoCloseBtn').addEventListener('click', () => { stop(); if (window.CarApp && window.CarApp._videoClosed) window.CarApp._videoClosed(); });
     window.addEventListener('pagehide', saveProgress);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveProgress(); });
