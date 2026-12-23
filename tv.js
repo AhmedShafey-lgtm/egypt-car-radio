@@ -8,7 +8,7 @@
   const App = () => window.CarApp;
   const AR = n => Number(n).toLocaleString('ar-EG', { useGrouping: false });
   const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  let on = false, view = 'episodes', wake = null, lastKey = '', pushed = false, pollTimer = null;
+  let on = false, view = 'episodes', wake = null, lastKey = '', pushed = false, pollTimer = null, lastCurId = null;
 
   // ---------- عناوين الحلقات (oEmbed الرسمي من YouTube، تُحفظ مؤقتاً) ----------
   let titles = {};
@@ -112,6 +112,8 @@
     const cur = M().current();
     document.body.classList.toggle('tv-empty', !cur);
     if (!cur) view = 'series';
+    else if (cur.id !== lastCurId) { view = 'episodes'; lastKey = ''; }   // بدأ برنامج جديد: نعرض حلقاته
+    lastCurId = cur ? cur.id : null;
     renderBar();
     if (view === 'episodes' && cur) renderEpisodes(); else renderSeries();
   }
@@ -140,6 +142,7 @@
     document.querySelectorAll('[data-modal]').forEach(m => m.classList.add('hidden'));
     on = true; lastKey = '';
     view = M().current() ? 'episodes' : 'series';
+    lastCurId = M().current() ? M().current().id : null;
     document.body.classList.add('tv-mode');
     $('tvShell').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
