@@ -41,6 +41,9 @@
   function lazyTitles() {
     const box = $('tvList');
     if (!box) return;
+    // الحلقة الحالية وما بعدها تُجلب عناوينها مباشرة، والباقي عند ظهوره في القائمة
+    const act = box.querySelector('.tv-ep.active[data-tv-vid]');
+    for (let el = act || box.querySelector('[data-tv-vid]'), n = 0; el && n < 6; el = el.nextElementSibling, n++) fetchTitle(el.getAttribute('data-tv-vid'));
     if (!('IntersectionObserver' in window)) { box.querySelectorAll('[data-tv-vid]').forEach((el, i) => { if (i < 12) fetchTitle(el.getAttribute('data-tv-vid')); }); return; }
     if (io) io.disconnect();
     io = new IntersectionObserver((ents) => ents.forEach(en => { if (en.isIntersecting) fetchTitle(en.target.getAttribute('data-tv-vid')); }), { root: box, rootMargin: '200px' });
@@ -75,6 +78,7 @@
       box.querySelectorAll('.tv-ep.active').forEach(e => e.classList.remove('active'));
       const el = box.querySelector(`[data-tv-ep="${idx}"]`);
       if (el) { el.classList.add('active'); el.scrollIntoView({ block: 'nearest' }); }
+      lazyTitles();
       return;
     }
     $('tvListTitle').textContent = ids.length ? `الحلقات (${AR(ids.length)}${cur.count > ids.length ? ' من ' + AR(cur.count) : ''})` : 'جاري تحميل الحلقات...';

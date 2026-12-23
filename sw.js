@@ -1,7 +1,7 @@
 /* راديو ومشغل السيارة — عامل الخدمة: يحفظ هيكل التطبيق ليعمل دون اتصال.
  * عند كل إصدار: غيّر VERSION هنا ورقم ‎?v=‎ في index.html معاً. */
-const VERSION = '4.1.1';
-const CACHE_NAME = 'egypt-car-radio-v13';
+const VERSION = '4.1.2';
+const CACHE_NAME = 'egypt-car-radio-v14';
 const V = '?v=' + VERSION;
 const APP_SHELL = [
   './',
